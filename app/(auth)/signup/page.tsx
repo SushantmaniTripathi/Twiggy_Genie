@@ -88,8 +88,10 @@ export default function SignupPage() {
               </label>
               <input
                 id="signup-email"
+                name="email"
                 type="email"
                 autoComplete="email"
+                spellCheck={false}
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -102,6 +104,7 @@ export default function SignupPage() {
               </label>
               <input
                 id="signup-password"
+                name="password"
                 type="password"
                 autoComplete="new-password"
                 minLength={6}
@@ -153,7 +156,9 @@ export default function SignupPage() {
               </label>
               <input
                 id="signup-address"
+                name="address"
                 type="text"
+                autoComplete="street-address"
                 placeholder="Uses city centre if blank"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}

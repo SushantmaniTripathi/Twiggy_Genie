@@ -181,7 +181,9 @@ export function ProfileClient({
             </label>
             <input
               id="prof-address"
+              name="address"
               type="text"
+              autoComplete="street-address"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Uses city centre coordinates by default"
@@ -262,7 +264,10 @@ export function ProfileClient({
           <label htmlFor="tok-label" className="sr-only">Token label</label>
           <input
             id="tok-label"
+            name="tokenLabel"
             type="text"
+            autoComplete="off"
+            spellCheck={false}
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             placeholder="cursor / claude-desktop"

@@ -9,3 +9,11 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+button, a {
+  touch-action: manipulation;
+}
+
+h1, h2 {
+  text-wrap: balance;
+}
