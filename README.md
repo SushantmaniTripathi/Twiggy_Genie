@@ -3,7 +3,7 @@
 Natural-language food ordering backend, remote MCP server (`/mcp`), and streaming Genie web agent built with Next.js App Router, TypeScript strict mode, Supabase (Postgres 17 + Auth + RLS), Vercel AI SDK 7, Groq, and `mcp-handler` v2.
 
 - **Repository:** https://github.com/SushantmaniTripathi/Twiggy_Genie
-- **Live URL:** Pending initial deploy after secrets (`SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`) are configured. Vercel project: `twiggy-genie` (team `smkseriescontact-4087s-projects`, region `bom1`).
+- **Live URL:** https://twiggy-genie-gray-three.vercel.app (Vercel project `twiggy-genie`, team `smkseriescontact-4087s-projects`, region `bom1`; seed + secret env vars pending for live orders/Genie).
 - **Supabase Project:** `twiggy-genie` (`ap-south-1`, ref `szxomesaeogyzwktqirb`). Schema migration applied via `supabase/migrations/20261225000001_initial_schema.sql`.
 
 ## Setup
@@ -44,7 +44,7 @@ Natural-language food ordering backend, remote MCP server (`/mcp`), and streamin
 Automated tests can create a fresh isolated user and get an MCP bearer token via:
 
 ```bash
-curl -X POST https://<your-live-url>/api/eval/token \
+curl -X POST https://twiggy-genie-gray-three.vercel.app/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
@@ -65,7 +65,7 @@ Web users can also sign up at `/signup` and create/revoke personal bearer tokens
 
 ## Connecting MCP Clients to `/mcp`
 
-Endpoint: `https://<your-live-url>/mcp` (stateless Streamable HTTP, MCP SDK v2 / `mcp-handler` v2, supports both `2026-07-28` and 2025-era Streamable HTTP).
+Endpoint: `https://twiggy-genie-gray-three.vercel.app/mcp` (stateless Streamable HTTP, MCP SDK v2 / `mcp-handler` v2, supports both `2026-07-28` and 2025-era Streamable HTTP).
 
 Auth header: `Authorization: Bearer <token>` (missing or invalid returns `401`).
 
@@ -73,14 +73,14 @@ Auth header: `Authorization: Bearer <token>` (missing or invalid returns `401`).
 ```bash
 npx @modelcontextprotocol/inspector
 ```
-Choose **Streamable HTTP**, URL `https://<your-live-url>/mcp`, and add header `Authorization: Bearer <token>`.
+Choose **Streamable HTTP**, URL `https://twiggy-genie-gray-three.vercel.app/mcp`, and add header `Authorization: Bearer <token>`.
 
 ### Cursor (`~/.cursor/mcp.json` or `.cursor/mcp.json`)
 ```json
 {
   "mcpServers": {
     "twiggy-genie": {
-      "url": "https://<your-live-url>/mcp",
+      "url": "https://twiggy-genie-gray-three.vercel.app/mcp",
       "headers": {
         "Authorization": "Bearer <token>"
       }
@@ -98,7 +98,7 @@ Choose **Streamable HTTP**, URL `https://<your-live-url>/mcp`, and add header `A
       "args": [
         "-y",
         "mcp-remote",
-        "https://<your-live-url>/mcp",
+        "https://twiggy-genie-gray-three.vercel.app/mcp",
         "--header",
         "Authorization:${TWIGGY_AUTH_HEADER}"
       ],
