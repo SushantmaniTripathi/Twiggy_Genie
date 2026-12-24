@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Misc
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+coverage/
+.vercel/
+evals/results/*.tmp
