@@ -16,9 +16,9 @@ export default async function GeniePage({
   if (!session.profile) redirect('/profile');
 
   const domain = getDomainService();
-  const [initialCart, orders, sp] = await Promise.all([
+  const [initialCart, initialOrders, sp] = await Promise.all([
     domain.viewCart(session.userId),
-    domain.listOrders(session.userId, 1),
+    domain.listOrders(session.userId, 20),
     searchParams,
   ]);
 
@@ -28,7 +28,7 @@ export default async function GeniePage({
       <GenieClient
         profile={session.profile}
         initialCart={initialCart}
-        initialOrder={orders[0] ?? null}
+        initialOrders={initialOrders}
         addedDishName={typeof sp.added === 'string' && sp.added.trim() ? sp.added.trim().slice(0, 80) : null}
       />
     </div>

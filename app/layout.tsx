@@ -1,22 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-space-grotesk',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-jetbrains-mono',
-});
-
 export const metadata: Metadata = {
-  title: 'Twiggy Genie — Safe Food Ordering over Genie & MCP',
+  title: 'Twiggy Genie — Calm, Safe Food Ordering',
   description: 'Code-enforced diet, allergen, and confirmation guardrails over a stateless Streamable HTTP MCP server and Genie web agent.',
 };
 
@@ -26,16 +13,28 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="anonymous" />
+        <link
+          href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap"
+          rel="stylesheet"
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="flex min-h-screen flex-col antialiased">
         <div className="flex-1">{children}</div>
-        <footer className="border-t-2 border-[#111111] bg-[#f6f1e7]">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs font-medium text-[#111111] sm:px-6">
-            <span>Twiggy Genie · 120 restaurants · 3,000 dishes · 6 Indian cities</span>
-            <div className="flex flex-wrap items-center gap-4">
-              <Link href="/menu" className="underline underline-offset-2 hover:text-[#d93600]">Menu Gallery</Link>
-              <Link href="/evals" className="underline underline-offset-2 hover:text-[#d93600]">Evals (30/30 · 42/42)</Link>
-              <Link href="/credits" className="underline underline-offset-2 hover:text-[#d93600]">Image Credits</Link>
+        <footer className="border-t border-[var(--color-rule)] bg-[var(--color-paper)]">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-[var(--color-muted)] sm:px-6">
+            <span>Twiggy Genie, 120 restaurants and 3,000 dishes across 6 cities</span>
+            <div className="flex flex-wrap items-center gap-5">
+              <Link href="/menu" className="text-[var(--color-ink-2)] underline decoration-[var(--color-rule-2)] underline-offset-4 hover:decoration-[var(--color-accent-2)]">Menu</Link>
+              <Link href="/evals" className="text-[var(--color-ink-2)] underline decoration-[var(--color-rule-2)] underline-offset-4 hover:decoration-[var(--color-accent-2)]">Evals</Link>
+              <Link href="/credits" className="text-[var(--color-ink-2)] underline decoration-[var(--color-rule-2)] underline-offset-4 hover:decoration-[var(--color-accent-2)]">Image credits</Link>
             </div>
           </div>
         </footer>

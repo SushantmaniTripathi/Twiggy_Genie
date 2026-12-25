@@ -39,15 +39,15 @@ export default function LoginPage() {
       <AppNav />
       <main className="mx-auto flex max-w-md flex-col gap-6 px-4 py-14">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">Log in to Twiggy Genie</h1>
-          <p className="mt-1 text-sm text-[#4b4740]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--color-ink)]">Log in to Twiggy Genie</h1>
+          <p className="mt-1 text-sm text-[var(--color-muted)]">
             Access your saved diet, allergen guardrails, live cart, and MCP tokens.
           </p>
         </div>
 
-        <form onSubmit={onSubmit} className="space-y-4 nb-card p-6 ">
+        <form onSubmit={onSubmit} className="space-y-4 hm-stock p-6 ">
           <div>
-            <label htmlFor="login-email" className="block text-sm font-medium text-[#111111]">
+            <label htmlFor="login-email" className="block text-sm font-medium text-[var(--color-ink)]">
               Email
             </label>
             <input
@@ -59,12 +59,12 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full nb-input px-3 py-2 text-sm text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+              className="mt-1 w-full hm-input px-3 py-2 text-sm text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
             />
           </div>
 
           <div>
-            <label htmlFor="login-password" className="block text-sm font-medium text-[#111111]">
+            <label htmlFor="login-password" className="block text-sm font-medium text-[var(--color-ink)]">
               Password
             </label>
             <input
@@ -75,12 +75,12 @@ export default function LoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full nb-input px-3 py-2 text-sm text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+              className="mt-1 w-full hm-input px-3 py-2 text-sm text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
             />
           </div>
 
           {error ? (
-            <p role="alert" className="border-2 border-[#111111] bg-[#ff6b6b]/25 px-3 py-2 text-sm text-red-700">
+            <p role="alert" className="border border-[var(--color-rule)] bg-[var(--color-danger-bg)] px-3 py-2 text-sm text-red-700">
               {error}
             </p>
           ) : null}
@@ -88,7 +88,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full  nb-btn bg-[#ff5c2b] px-4 py-2.5 text-sm font-bold text-[#111111] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+            className="w-full  hm-btn hm-btn--ink px-4 py-2.5 text-sm font-bold text-[var(--color-board-type)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
           >
             {loading ? 'Logging in…' : 'Log in'}
           </button>
@@ -96,9 +96,9 @@ export default function LoginPage() {
 
         <DemoPersonas />
 
-        <p className="text-center text-sm text-[#4b4740]">
+        <p className="text-center text-sm text-[var(--color-muted)]">
           New here?{' '}
-          <Link href="/signup" className="font-medium text-[#d93600] underline underline-offset-2">
+          <Link href="/signup" className="font-medium text-[var(--color-paid)] underline underline-offset-2">
             Create an account
           </Link>
         </p>

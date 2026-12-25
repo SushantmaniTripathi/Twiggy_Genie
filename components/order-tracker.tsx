@@ -29,7 +29,6 @@ export function OrderTracker({
 
   useEffect(() => {
     if (isTerminal) return;
-
     let source: EventSource | null = null;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let disposed = false;
@@ -37,29 +36,21 @@ export function OrderTracker({
     const connect = () => {
       if (disposed) return;
       source = new EventSource(`/api/orders/${encodeURIComponent(order.id)}/stream`);
-
       source.addEventListener('status', (ev) => {
         try {
           const updated = JSON.parse((ev as MessageEvent).data) as OrderSummary;
           setOrder(updated);
           onOrderUpdated?.(updated);
           setStreamState('live');
-        } catch {
-          // Ignore malformed frame.
-        }
+        } catch {}
       });
-
       source.addEventListener('reconnect', () => {
         source?.close();
-        if (!disposed) {
-          reconnectTimer = setTimeout(connect, 500);
-        }
+        if (!disposed) reconnectTimer = setTimeout(connect, 500);
       });
-
       source.addEventListener('done', () => {
         source?.close();
       });
-
       source.onerror = () => {
         source?.close();
         if (!disposed) {
@@ -68,7 +59,6 @@ export function OrderTracker({
         }
       };
     };
-
     connect();
     return () => {
       disposed = true;
@@ -81,9 +71,7 @@ export function OrderTracker({
     setCancelBusy(true);
     setCancelError(null);
     try {
-      const res = await fetch(`/api/orders/${encodeURIComponent(order.id)}/cancel`, {
-        method: 'POST',
-      });
+      const res = await fetch(`/api/orders/${encodeURIComponent(order.id)}/cancel`, { method: 'POST' });
       const json = await res.json().catch(() => null);
       if (!res.ok) {
         setCancelError(json?.error?.message ?? 'Unable to cancel order.');
@@ -99,51 +87,38 @@ export function OrderTracker({
   }
 
   return (
-    <div className="nb-card p-4 ">
+    <div className="hm-stock p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-[#5b564e]">Live order</p>
-          <p className="truncate text-sm font-semibold text-[#111111]">{order.restaurant_name}</p>
+          <p className="text-xs text-[var(--color-muted)]">Live order</p>
+          <p className="truncate text-sm font-semibold text-[var(--color-ink)]">{order.restaurant_name}</p>
         </div>
         <span
           aria-live="polite"
-          className={`inline-flex shrink-0 items-center gap-1  px-2.5 py-0.5 text-xs font-medium ${
-            order.status === 'CANCELLED'
-              ? 'bg-red-100 text-red-800'
-              : order.status === 'DELIVERED'
-                ? 'bg-emerald-100 text-emerald-800'
-                : 'bg-orange-100 text-orange-800'
-          }`}
+          className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-input)] px-2 py-0.5 text-xs font-medium"
+          style={{
+            backgroundColor: order.status === 'CANCELLED' ? 'var(--color-danger-bg)' : order.status === 'DELIVERED' ? 'var(--color-safe-bg)' : 'var(--color-warn-bg)',
+            color: order.status === 'CANCELLED' ? 'var(--color-danger-ink)' : order.status === 'DELIVERED' ? 'var(--color-safe-ink)' : 'var(--color-warn-ink)',
+          }}
         >
-          {order.status === 'CANCELLED' ? (
-            <XCircle className="h-3 w-3" aria-hidden="true" />
-          ) : (
-            <Clock className="h-3 w-3" aria-hidden="true" />
-          )}
+          {order.status === 'CANCELLED' ? <XCircle className="h-3 w-3" aria-hidden="true" /> : <Clock className="h-3 w-3" aria-hidden="true" />}
           {STATUS_LABELS[order.status] ?? order.status}
         </span>
       </div>
 
-      <p className="mt-1 text-xs text-[#5b564e] tabular-nums">
-        ₹{order.total_rupees} · ETA {order.eta_minutes} min ·{' '}
-        {isTerminal
-          ? 'Complete'
-          : streamState === 'live'
-            ? 'SSE live'
-            : streamState === 'error'
-              ? 'Reconnecting…'
-              : 'Connecting…'}
+      <p className="fig mt-1 text-xs text-[var(--color-muted)]">
+        ₹{order.total_rupees} · ETA {order.eta_minutes} min · {isTerminal ? 'Complete' : streamState === 'live' ? 'Live' : streamState === 'error' ? 'Reconnecting' : 'Connecting'}
       </p>
 
       <ol className="mt-3 space-y-1.5">
         {order.timeline.map((step) => (
           <li key={step.status} className="flex items-center gap-2 text-xs">
             {step.reached ? (
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--color-paid)]" aria-hidden="true" />
             ) : (
-              <Circle className="h-3.5 w-3.5 shrink-0 text-stone-300" aria-hidden="true" />
+              <Circle className="h-3.5 w-3.5 shrink-0 text-[var(--color-rule-2)]" aria-hidden="true" />
             )}
-            <span className={step.reached ? 'font-medium text-[#111111]' : 'text-stone-400'}>
+            <span className={step.reached ? 'font-medium text-[var(--color-ink)]' : 'text-[var(--color-muted)]'}>
               {STATUS_LABELS[step.status] ?? step.status}
             </span>
           </li>
@@ -151,18 +126,13 @@ export function OrderTracker({
       </ol>
 
       {cancelError ? (
-        <p role="alert" className="mt-2 rounded bg-red-50 px-2 py-1 text-xs text-red-700">
+        <p role="alert" className="mt-2 rounded-[var(--radius-input)] px-2.5 py-1.5 text-xs" style={{ backgroundColor: 'var(--color-danger-bg)', color: 'var(--color-danger-ink)' }}>
           {cancelError}
         </p>
       ) : null}
 
       {order.can_cancel ? (
-        <button
-          type="button"
-          onClick={handleCancel}
-          disabled={cancelBusy}
-          className="mt-3 w-full  border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
-        >
+        <button type="button" onClick={handleCancel} disabled={cancelBusy} className="hm-btn hm-btn--card mt-3 min-h-[36px] w-full text-xs text-[var(--color-danger-ink)]">
           {cancelBusy ? 'Cancelling…' : 'Cancel order'}
         </button>
       ) : null}

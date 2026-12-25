@@ -124,40 +124,40 @@ export function MenuGalleryClient({
 
   return (
     <div className="space-y-6">
-      <form onSubmit={onSearchSubmit} className="nb-card grid gap-3 p-4 md:grid-cols-[1.4fr_1fr_1fr_auto_auto] md:items-end">
+      <form onSubmit={onSearchSubmit} className="hm-stock grid gap-3 p-4 md:grid-cols-[1.4fr_1fr_1fr_auto_auto] md:items-end">
         <div>
-          <label htmlFor="cat-search" className="block text-xs font-bold text-[#111111]">Search dish</label>
+          <label htmlFor="cat-search" className="block text-xs font-bold text-[var(--color-ink)]">Search dish</label>
           <div className="relative mt-1">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#4b4740]" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[var(--color-muted)]" aria-hidden="true" />
             <input
               id="cat-search"
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Masala Dosa, Biryani, Brownie…"
-              className="nb-input min-h-[40px] w-full pl-8 pr-3 text-sm"
+              className="hm-input min-h-[40px] w-full pl-8 pr-3 text-sm"
             />
           </div>
         </div>
         <div>
-          <label htmlFor="cat-city" className="block text-xs font-bold text-[#111111]">City</label>
+          <label htmlFor="cat-city" className="block text-xs font-bold text-[var(--color-ink)]">City</label>
           <select
             id="cat-city"
             value={city}
             onChange={(e) => { setLoading(true); setPage(1); setCity(e.target.value); }}
-            className="nb-input mt-1 min-h-[40px] w-full px-2.5 text-sm"
+            className="hm-input mt-1 min-h-[40px] w-full px-2.5 text-sm"
           >
             <option value="">All 6 cities</option>
             {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
         <div>
-          <label htmlFor="cat-diet" className="block text-xs font-bold text-[#111111]">Diet filter</label>
+          <label htmlFor="cat-diet" className="block text-xs font-bold text-[var(--color-ink)]">Diet filter</label>
           <select
             id="cat-diet"
             value={diet}
             onChange={(e) => { setLoading(true); setPage(1); setDiet(e.target.value); }}
-            className="nb-input mt-1 min-h-[40px] w-full px-2.5 text-sm"
+            className="hm-input mt-1 min-h-[40px] w-full px-2.5 text-sm"
           >
             <option value="">All diets</option>
             <option value="veg">Veg</option>
@@ -166,26 +166,26 @@ export function MenuGalleryClient({
             <option value="nonveg">Non-veg</option>
           </select>
         </div>
-        <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 px-1 text-xs font-bold text-[#111111]">
+        <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 px-1 text-xs font-bold text-[var(--color-ink)]">
           <input
             type="checkbox"
             checked={openOnly}
             onChange={(e) => { setLoading(true); setPage(1); setOpenOnly(e.target.checked); }}
-            className="h-4 w-4 accent-[#111111]"
+            className="h-4 w-4 accent-[var(--color-board)]"
           />
           Open only
         </label>
-        <button type="submit" className="nb-btn min-h-[40px] bg-[#ffd60a] px-4 text-sm font-bold text-[#111111]">
+        <button type="submit" className="hm-btn hm-btn--card min-h-[40px] bg-[var(--color-paper-2)] px-4 text-sm font-bold text-[var(--color-ink)]">
           Filter
         </button>
       </form>
 
       {actionErr ? (
-        <div role="alert" className="nb-card flex flex-wrap items-center justify-between gap-3 bg-[#ff6b6b] p-4 text-sm font-bold text-[#111111]" style={{ backgroundColor: actionErr.code === 'DIFFERENT_RESTAURANT' ? '#ffd60a' : '#ff6b6b' }}>
+        <div role="alert" className="hm-stock flex flex-wrap items-center justify-between gap-3 bg-[var(--color-danger-bg)] p-4 text-sm font-bold text-[var(--color-ink)]" style={{ backgroundColor: actionErr.code === 'DIFFERENT_RESTAURANT' ? 'var(--color-warn-bg)' : 'var(--color-danger-bg)', color: actionErr.code === 'DIFFERENT_RESTAURANT' ? 'var(--color-warn-ink)' : 'var(--color-danger-ink)' }}>
           <div className="flex items-start gap-2">
             <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <div>
-              <p className="font-mono text-xs uppercase">{actionErr.code}</p>
+              <p className="fig text-xs ">{actionErr.code}</p>
               <p>{actionErr.message}</p>
             </div>
           </div>
@@ -195,20 +195,20 @@ export function MenuGalleryClient({
                 type="button"
                 disabled={addingId !== null}
                 onClick={() => addDishAndOpenGenie(actionErr.dish!, true)}
-                className="nb-btn inline-flex min-h-[36px] items-center gap-1.5 bg-[#6ee7b7] px-3 py-1.5 text-xs font-bold text-[#111111]"
+                className="hm-btn hm-btn--ink inline-flex min-h-[36px] items-center gap-1.5 bg-[var(--color-safe-bg)] px-3 py-1.5 text-xs font-bold text-[var(--color-board-type)]"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 Replace cart &amp; add
               </button>
             ) : (
-              <Link href="/genie" className="nb-btn inline-flex min-h-[36px] items-center bg-white px-3 py-1.5 text-xs font-bold text-[#111111]">
+              <Link href="/genie" className="hm-btn hm-btn--ink inline-flex min-h-[36px] items-center bg-white px-3 py-1.5 text-xs font-bold text-[var(--color-board-type)]">
                 Ask Genie for safe option
               </Link>
             )}
             <button
               type="button"
               onClick={() => setActionErr(null)}
-              className="nb-btn min-h-[36px] bg-white px-3 py-1.5 text-xs font-bold text-[#111111]"
+              className="hm-btn hm-btn--card min-h-[36px] bg-white px-3 py-1.5 text-xs font-bold text-[var(--color-ink)]"
             >
               Dismiss
             </button>
@@ -216,39 +216,39 @@ export function MenuGalleryClient({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#111111]">
-        <span className="font-mono tabular-nums">{total.toLocaleString('en-IN')} dishes matched · page {page}</span>
-        <Link href="/credits" className="underline underline-offset-2 hover:text-[#d93600]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[var(--color-ink)]">
+        <span className="fig tabular-nums">{total.toLocaleString('en-IN')} dishes matched · page {page}</span>
+        <Link href="/credits" className="underline underline-offset-2 hover:text-[var(--color-paid)]">
           Real photo attribution →
         </Link>
       </div>
 
       {error ? (
-        <div role="alert" className="nb-card bg-[#ff6b6b] p-4 text-sm font-bold text-[#111111]">{error}</div>
+        <div role="alert" className="hm-stock bg-[var(--color-danger-bg)] p-4 text-sm font-bold text-[var(--color-ink)]">{error}</div>
       ) : loading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="nb-card h-72 animate-pulse bg-[#ebe5d8]" />
+            <div key={i} className="hm-stock h-72 animate-pulse bg-[var(--color-paper-2)]" />
           ))}
         </div>
       ) : dishes.length === 0 ? (
-        <div className="nb-card p-10 text-center text-sm font-semibold text-[#4b4740]">
+        <div className="hm-stock p-10 text-center text-sm font-semibold text-[var(--color-muted)]">
           No dishes match those filters. Try clearing your search or city.
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {dishes.map((dish) => {
             const dietBg = dish.jain_friendly
-              ? 'bg-[#6ee7b7]'
+              ? 'bg-[var(--color-safe-bg)]'
               : dish.veg_type === 'veg'
-                ? 'bg-[#bbf7d0]'
+                ? 'bg-[var(--color-safe-bg)]'
                 : dish.veg_type === 'egg'
-                  ? 'bg-[#ffd60a]'
-                  : 'bg-[#ff6b6b]';
+                  ? 'bg-[var(--color-paper-2)]'
+                  : 'bg-[var(--color-danger-bg)]';
             const isAdding = addingId === dish.id;
             return (
-              <article key={dish.id} className="nb-card flex flex-col overflow-hidden">
-                <div className="relative aspect-[4/3] w-full overflow-hidden border-b-2 border-[#111111] bg-[#ebe5d8]">
+              <article key={dish.id} className="hm-stock flex flex-col overflow-hidden">
+                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[var(--color-rule)] bg-[var(--color-paper-2)]">
                   <Image
                     src={dish.image_url}
                     alt={dish.name}
@@ -256,34 +256,34 @@ export function MenuGalleryClient({
                     height={360}
                     className="h-full w-full object-cover"
                   />
-                  <span className={`absolute left-2 top-2 border-2 border-[#111111] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#111111] ${dietBg}`}>
+                  <span className={`absolute left-2 top-2 border border-[var(--color-rule)] px-2 py-0.5 fig text-[10px] font-bold  text-[var(--color-ink)] ${dietBg}`}>
                     {dish.jain_friendly ? 'Jain' : dish.veg_type ?? 'unknown'}
                   </span>
                   {!dish.restaurant_open ? (
-                    <span className="absolute right-2 top-2 border-2 border-[#111111] bg-[#111111] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#ffd60a]">
+                    <span className="absolute right-2 top-2 border border-[var(--color-rule)] bg-[var(--color-board)] px-2 py-0.5 fig text-[10px] font-bold  text-[var(--color-board-type)]">
                       Closed
                     </span>
                   ) : null}
                 </div>
                 <div className="flex flex-1 flex-col gap-2 p-3.5">
                   <div className="flex items-start justify-between gap-2">
-                    <h2 className="line-clamp-2 text-sm font-bold leading-snug text-[#111111]">{dish.name}</h2>
-                    <span className="shrink-0 font-mono text-sm font-bold tabular-nums text-[#111111]">
+                    <h2 className="line-clamp-2 text-sm font-bold leading-snug text-[var(--color-ink)]">{dish.name}</h2>
+                    <span className="shrink-0 fig text-sm font-bold tabular-nums text-[var(--color-ink)]">
                       ₹{dish.price_rupees}
                     </span>
                   </div>
-                  <p className="truncate text-xs font-medium text-[#4b4740]">
+                  <p className="truncate text-xs font-medium text-[var(--color-muted)]">
                     {dish.restaurant_name} · {dish.city}
                   </p>
-                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-bold text-[#111111]">
-                    <span className="border border-[#111111] bg-[#f6f1e7] px-1.5 py-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5 fig text-[10px] font-bold text-[var(--color-ink)]">
+                    <span className="border border-[var(--color-rule-2)] bg-[var(--color-paper)] px-1.5 py-0.5">
                       Spice {dish.spice_level}/5
                     </span>
-                    <span className="border border-[#111111] bg-[#f6f1e7] px-1.5 py-0.5 tabular-nums">
+                    <span className="border border-[var(--color-rule-2)] bg-[var(--color-paper)] px-1.5 py-0.5 tabular-nums">
                       {dish.rating}★
                     </span>
                     {dish.allergens.length > 0 ? (
-                      <span className="inline-flex items-center gap-1 border border-[#111111] bg-[#ffeded] px-1.5 py-0.5 text-[#7f1d1d]">
+                      <span className="inline-flex items-center gap-1 border border-[var(--color-rule-2)] bg-[var(--color-danger-bg)] px-1.5 py-0.5 text-[#7f1d1d]">
                         <ShieldAlert className="h-3 w-3" aria-hidden="true" />
                         {dish.allergens.join(', ')}
                       </span>
@@ -294,7 +294,7 @@ export function MenuGalleryClient({
                       type="button"
                       disabled={addingId !== null}
                       onClick={() => addDishAndOpenGenie(dish)}
-                      className={`nb-btn inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 px-3 text-xs font-bold text-[#111111] ${dish.restaurant_open ? 'bg-[#ff5c2b]' : 'bg-[#ebe5d8]'}`}
+                      className={`hm-btn hm-btn--ink inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 px-3 text-xs font-bold text-[var(--color-board-type)] ${dish.restaurant_open ? 'bg-[var(--color-board)]' : 'bg-[var(--color-paper-2)]'}`}
                     >
                       {isAdding ? (
                         <>
@@ -323,17 +323,17 @@ export function MenuGalleryClient({
           type="button"
           disabled={page <= 1 || loading}
           onClick={() => { setLoading(true); setPage((p) => Math.max(1, p - 1)); }}
-          className="nb-btn inline-flex min-h-[40px] items-center gap-1 bg-white px-4 text-sm font-bold text-[#111111]"
+          className="hm-btn hm-btn--ink inline-flex min-h-[40px] items-center gap-1 bg-white px-4 text-sm font-bold text-[var(--color-board-type)]"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           Prev
         </button>
-        <span className="font-mono text-xs font-bold tabular-nums text-[#111111]">Page {page}</span>
+        <span className="fig text-xs font-bold tabular-nums text-[var(--color-ink)]">Page {page}</span>
         <button
           type="button"
           disabled={!hasMore || loading}
           onClick={() => { setLoading(true); setPage((p) => p + 1); }}
-          className="nb-btn inline-flex min-h-[40px] items-center gap-1 bg-white px-4 text-sm font-bold text-[#111111]"
+          className="hm-btn hm-btn--ink inline-flex min-h-[40px] items-center gap-1 bg-white px-4 text-sm font-bold text-[var(--color-board-type)]"
         >
           Next
           <ChevronRight className="h-4 w-4" aria-hidden="true" />

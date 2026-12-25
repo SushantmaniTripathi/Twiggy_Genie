@@ -69,18 +69,18 @@ export function GroupHubClient({
 
   return (
     <main className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2">
-      <section className="nb-card p-6 ">
+      <section className="hm-stock p-6 ">
         <div className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-[#d93600]" aria-hidden="true" />
-          <h1 className="text-xl font-semibold text-[#111111]">Start a Group Order</h1>
+          <Users className="h-5 w-5 text-[var(--color-paid)]" aria-hidden="true" />
+          <h1 className="text-xl font-semibold text-[var(--color-ink)]">Start a Group Order</h1>
         </div>
-        <p className="mt-1 text-sm text-[#4b4740]">
+        <p className="mt-1 text-sm text-[var(--color-muted)]">
           Share a link with friends in {city}. Each friend picks their own diet and allergens — enforced in code before host checkout with per-person split totals.
         </p>
 
         <form onSubmit={onCreate} className="mt-5 space-y-4">
           <div>
-            <label htmlFor="grp-title" className="block text-sm font-medium text-[#111111]">
+            <label htmlFor="grp-title" className="block text-sm font-medium text-[var(--color-ink)]">
               Group Name
             </label>
             <input
@@ -91,18 +91,18 @@ export function GroupHubClient({
               maxLength={60}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="mt-1 w-full nb-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+              className="mt-1 w-full hm-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
             />
           </div>
           <div>
-            <label htmlFor="grp-rest" className="block text-sm font-medium text-[#111111]">
+            <label htmlFor="grp-rest" className="block text-sm font-medium text-[var(--color-ink)]">
               Open Restaurant ({city})
             </label>
             <select
               id="grp-rest"
               value={restaurantId}
               onChange={(e) => setRestaurantId(e.target.value)}
-              className="mt-1 w-full nb-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+              className="mt-1 w-full hm-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
             >
               {restaurants.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -112,14 +112,14 @@ export function GroupHubClient({
             </select>
           </div>
           {error ? (
-            <p role="alert" className="border-2 border-[#111111] bg-[#ff6b6b]/25 px-3 py-2 text-xs text-red-700">
+            <p role="alert" className="border border-[var(--color-rule)] bg-[var(--color-danger-bg)] px-3 py-2 text-xs text-red-700">
               {error}
             </p>
           ) : null}
           <button
             type="submit"
             disabled={busy || !restaurantId}
-            className="nb-btn inline-flex w-full items-center justify-center gap-2 bg-[#ff5c2b] px-4 py-2.5 text-sm font-bold text-[#111111] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+            className="hm-btn hm-btn--ink inline-flex w-full items-center justify-center gap-2 bg-[var(--color-board)] px-4 py-2.5 text-sm font-bold text-[var(--color-board-type)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
           >
             {busy ? 'Creating…' : 'Create Shareable Link'}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -127,23 +127,23 @@ export function GroupHubClient({
         </form>
       </section>
 
-      <section className="nb-card p-6 ">
-        <h2 className="text-lg font-semibold text-[#111111]">Your Group Orders</h2>
+      <section className="hm-stock p-6 ">
+        <h2 className="text-lg font-semibold text-[var(--color-ink)]">Your Group Orders</h2>
         {initialGroups.length === 0 ? (
-          <p className="py-8 text-center text-sm text-[#5b564e]">No group orders created yet.</p>
+          <p className="py-8 text-center text-sm text-[var(--color-muted)]">No group orders created yet.</p>
         ) : (
-          <ul className="mt-4 divide-y divide-[#111111]/20">
+          <ul className="mt-4 divide-y divide-[var(--color-rule)]">
             {initialGroups.map((g) => (
               <li key={g.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                 <div className="min-w-0">
-                  <p className="truncate font-medium text-[#111111]">{g.title}</p>
-                  <p translate="no" className="font-mono text-xs text-[#5b564e]">
+                  <p className="truncate font-medium text-[var(--color-ink)]">{g.title}</p>
+                  <p translate="no" className="fig text-xs text-[var(--color-muted)]">
                     /{g.code} · {g.status}
                   </p>
                 </div>
                 <Link
                   href={`/group/${encodeURIComponent(g.code)}`}
-                  className="shrink-0 nb-input px-3 py-1.5 text-xs font-medium text-[#111111] hover:bg-[#ffd60a]/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+                  className="shrink-0 hm-input px-3 py-1.5 text-xs font-medium text-[var(--color-ink)] hover:bg-[var(--color-paper-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
                 >
                   Open
                 </Link>

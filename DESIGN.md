@@ -1,21 +1,15 @@
-# DESIGN.md — Twiggy Genie (Neo-Brutalist Simple)
+# DESIGN.md — Twiggy Genie (Hallmark Coral)
 
-## Archetype
-Editorial Indian street-poster Neo-Brutalism — crisp, flat, fast, zero AI slop.
+System applied from `nutlope/hallmark` v2.0.0 — theme **Coral** (`deal: manual`, `genre: modern-minimal`, `scope: app`). Replaced Neo-Brutalist heavy ink boxes and yellow bars.
 
-## 5 Foundation Tokens
-- **Canvas:** `#F6F1E7` (unbleached newsprint cream)
-- **Surface:** `#FFFFFF` (hard crisp cards)
-- **Ink / Border:** `#111111` (`2px solid #111111`, hard offset shadow `4px 4px 0 #111111`, zero blur)
-- **Primary Accent:** `#FF5C2B` (chili vermilion, paired with `#111111` ink — WCAG AA+ contrast ~6:1)
-- **Semantic Accents:** `#FFD60A` (turmeric highlight), `#6EE7B7` (safe / pass), `#FF6B6B` (blocked / error)
+## Material & Palette
+- **Desk ground:** `--color-desk` (`oklch(94.3% 0.008 64)`) with procedural felt grain (`public/textures/felt.svg`) and left daylight radial.
+- **Cotton stock:** `--color-cotton` (`oklch(98.8% 0.0045 80)`) with cotton grain (`public/textures/cotton.svg`), soft lit top-left edge, shade bottom-right, cast falling right.
+- **Ink:** `--color-ink` (`oklch(21% 0.012 38)`) and `--color-muted` (`oklch(47% 0.013 45)`).
+- **One pressed coral accent:** `--color-paid` (`oklch(55.5% 0.15 33)`), `--color-focus` (`oklch(54% 0.17 30)`).
+- **Typography:** `General Sans` (400, 500, 600) throughout + `Geist Mono` (`tabular-nums`) for prices, IDs, and tool traces.
 
-## Typography (2 families max)
-- **Display & UI:** `Space Grotesk` (400–700)
-- **Numbers, Prices, Tool Traces & IDs:** `JetBrains Mono` with `tabular-nums`
-
-## Anti-Slop Rules
-- Zero purple/indigo blobs, zero blur shadows, zero raw emojis as UI icons (`lucide-react` only).
-- Zero vanity stats (only measured `120`, `3,000`, `30/30`, `42/42`).
-- Every menu dish displays a verified local Wikimedia photograph in `public/dishes/` (all 46 base dishes covering all 3,000 menu items) with attribution at `/credits`.
-- Tactile 8-state buttons (`.nb-btn`) with hard-shadow press-in on `:active` and `prefers-reduced-motion` support.
+## Controls & Motion
+- Letterpress card buttons (`.hm-btn--card`, `.hm-btn--ink`, `.hm-btn--coral`), `8px` radius, subtle hover lift and active press.
+- Groove switchers (`.hm-groove`) for 2-tab choices (`Live cart` / `Order history`).
+- Sentence-case labels, no tracked eyebrows, no blur gradients, `overflow-x: clip` on `html`/`body`, `prefers-reduced-motion: reduce` honored.
