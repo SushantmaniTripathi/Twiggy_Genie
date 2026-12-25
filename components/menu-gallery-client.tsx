@@ -2,8 +2,9 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Search, ShieldAlert } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Loader2, RefreshCw, Search, ShieldAlert } from 'lucide-react';
 import { CITIES } from '@/lib/domain/constants';
 
 interface CatalogDish {
@@ -23,7 +24,14 @@ interface CatalogDish {
   rating: number;
 }
 
-export function MenuGalleryClient({ initialQuery }: { initialQuery?: string }) {
+export function MenuGalleryClient({
+  initialQuery,
+  isLoggedIn,
+}: {
+  initialQuery?: string;
+  isLoggedIn: boolean;
+}) {
+  const router = useRouter();
   const [city, setCity] = useState('');
   const [diet, setDiet] = useState('');
   const [query, setQuery] = useState(initialQuery ?? '');
@@ -36,6 +44,9 @@ export function MenuGalleryClient({ initialQuery }: { initialQuery?: string }) {
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [addingId, setAddingId] = useState<string | null>(null);
+  const [actionErr, setActionErr] = useState<{ code: string; message: string; dish?: CatalogDish } | null>(null);
 
   const load = useCallback(async () => {
     const sp = new URLSearchParams();
@@ -78,9 +89,41 @@ export function MenuGalleryClient({ initialQuery }: { initialQuery?: string }) {
     setAppliedQuery(query);
   }
 
+  async function addDishAndOpenGenie(dish: CatalogDish, replace = false) {
+    if (!isLoggedIn) {
+      router.push('/login');
+      return;
+    }
+    setAddingId(dish.id);
+    setActionErr(null);
+    try {
+      const res = await fetch('/api/cart/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dishId: dish.id, quantity: 1, ...(replace ? { replace: true } : {}) }),
+      });
+      if (res.status === 401) {
+        router.push('/login');
+        return;
+      }
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        const code = String(json?.error?.code ?? 'BLOCKED');
+        const message = String(json?.error?.message ?? 'Could not add dish to cart.');
+        setActionErr({ code, message, dish: code === 'DIFFERENT_RESTAURANT' ? dish : undefined });
+        return;
+      }
+      router.push(`/genie?added=${encodeURIComponent(dish.name)}`);
+      router.refresh();
+    } catch {
+      setActionErr({ code: 'NETWORK_ERROR', message: 'Could not reach server. Please retry.' });
+    } finally {
+      setAddingId(null);
+    }
+  }
+
   return (
     <div className="space-y-6">
-      {/* Unified Page-Level Control Bar */}
       <form onSubmit={onSearchSubmit} className="nb-card grid gap-3 p-4 md:grid-cols-[1.4fr_1fr_1fr_auto_auto] md:items-end">
         <div>
           <label htmlFor="cat-search" className="block text-xs font-bold text-[#111111]">Search dish</label>
@@ -137,6 +180,42 @@ export function MenuGalleryClient({ initialQuery }: { initialQuery?: string }) {
         </button>
       </form>
 
+      {actionErr ? (
+        <div role="alert" className="nb-card flex flex-wrap items-center justify-between gap-3 bg-[#ff6b6b] p-4 text-sm font-bold text-[#111111]" style={{ backgroundColor: actionErr.code === 'DIFFERENT_RESTAURANT' ? '#ffd60a' : '#ff6b6b' }}>
+          <div className="flex items-start gap-2">
+            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+            <div>
+              <p className="font-mono text-xs uppercase">{actionErr.code}</p>
+              <p>{actionErr.message}</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {actionErr.dish ? (
+              <button
+                type="button"
+                disabled={addingId !== null}
+                onClick={() => addDishAndOpenGenie(actionErr.dish!, true)}
+                className="nb-btn inline-flex min-h-[36px] items-center gap-1.5 bg-[#6ee7b7] px-3 py-1.5 text-xs font-bold text-[#111111]"
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                Replace cart &amp; add
+              </button>
+            ) : (
+              <Link href="/genie" className="nb-btn inline-flex min-h-[36px] items-center bg-white px-3 py-1.5 text-xs font-bold text-[#111111]">
+                Ask Genie for safe option
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => setActionErr(null)}
+              className="nb-btn min-h-[36px] bg-white px-3 py-1.5 text-xs font-bold text-[#111111]"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#111111]">
         <span className="font-mono tabular-nums">{total.toLocaleString('en-IN')} dishes matched · page {page}</span>
         <Link href="/credits" className="underline underline-offset-2 hover:text-[#d93600]">
@@ -166,6 +245,7 @@ export function MenuGalleryClient({ initialQuery }: { initialQuery?: string }) {
                 : dish.veg_type === 'egg'
                   ? 'bg-[#ffd60a]'
                   : 'bg-[#ff6b6b]';
+            const isAdding = addingId === dish.id;
             return (
               <article key={dish.id} className="nb-card flex flex-col overflow-hidden">
                 <div className="relative aspect-[4/3] w-full overflow-hidden border-b-2 border-[#111111] bg-[#ebe5d8]">
@@ -210,13 +290,26 @@ export function MenuGalleryClient({ initialQuery }: { initialQuery?: string }) {
                     ) : null}
                   </div>
                   <div className="mt-auto pt-2">
-                    <Link
-                      href="/genie"
-                      className="nb-btn inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 bg-[#ff5c2b] px-3 text-xs font-bold text-[#111111]"
+                    <button
+                      type="button"
+                      disabled={addingId !== null}
+                      onClick={() => addDishAndOpenGenie(dish)}
+                      className={`nb-btn inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 px-3 text-xs font-bold text-[#111111] ${dish.restaurant_open ? 'bg-[#ff5c2b]' : 'bg-[#ebe5d8]'}`}
                     >
-                      Order via Genie
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
+                      {isAdding ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                          Checking &amp; adding…
+                        </>
+                      ) : dish.restaurant_open ? (
+                        <>
+                          Add &amp; Open Genie
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </>
+                      ) : (
+                        'Closed (check guardrail)'
+                      )}
+                    </button>
                   </div>
                 </div>
               </article>

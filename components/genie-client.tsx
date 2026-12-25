@@ -145,10 +145,12 @@ export function GenieClient({
   profile,
   initialCart,
   initialOrder,
+  addedDishName,
 }: {
   profile: ProfileRecord;
   initialCart: CartSummary;
   initialOrder: OrderSummary | null;
+  addedDishName?: string | null;
 }) {
   const [cart, setCart] = useState<CartSummary>(initialCart);
   const [cartBusy, setCartBusy] = useState(false);
@@ -469,6 +471,7 @@ export function GenieClient({
             <span className="text-xs text-[#4b4740] tabular-nums">{cart.item_count} item(s)</span>
           </div>
           {cart.restaurant ? <p className="mt-2 text-xs text-[#4b4740]">{cart.restaurant.name} · ETA {cart.restaurant.eta_minutes} min{!cart.restaurant.is_open ? <span className="ml-1 font-medium text-red-700">(Closed)</span> : null}</p> : null}
+          {addedDishName ? <p role="status" className="mt-2.5 border-2 border-[#111111] bg-[#6ee7b7] px-2.5 py-1.5 text-xs font-bold text-[#111111]">Added {addedDishName} to cart. Tell Genie &quot;preview my order&quot; or edit quantity.</p> : null}
           {cart.safety_issues.length > 0 ? <div role="alert" className="mt-3 space-y-1 rounded-lg border border-red-200 bg-red-50 p-2 text-xs text-red-800">{cart.safety_issues.map((i) => <p key={i.dish_id}><strong>{i.code}:</strong> {i.message}</p>)}</div> : null}
           {cartError ? <p role="alert" className="mt-2 rounded bg-red-50 px-2 py-1 text-xs text-red-700">{cartError}</p> : null}
           {cart.items.length === 0 ? (

@@ -6,15 +6,20 @@ import { getDomainService } from '@/lib/domain';
 
 export const dynamic = 'force-dynamic';
 
-export default async function GeniePage() {
+export default async function GeniePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ added?: string }>;
+}) {
   const session = await getAuthenticatedSession();
   if (!session) redirect('/login');
   if (!session.profile) redirect('/profile');
 
   const domain = getDomainService();
-  const [initialCart, orders] = await Promise.all([
+  const [initialCart, orders, sp] = await Promise.all([
     domain.viewCart(session.userId),
     domain.listOrders(session.userId, 1),
+    searchParams,
   ]);
 
   return (
@@ -24,6 +29,7 @@ export default async function GeniePage() {
         profile={session.profile}
         initialCart={initialCart}
         initialOrder={orders[0] ?? null}
+        addedDishName={typeof sp.added === 'string' && sp.added.trim() ? sp.added.trim().slice(0, 80) : null}
       />
     </div>
   );

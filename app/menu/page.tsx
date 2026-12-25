@@ -27,7 +27,7 @@ export default async function MenuPage({
             Browse every dish across 120 restaurants in 6 cities with live open/closed status, allergens, spice level, and verified local food photography.
           </p>
         </div>
-        <MenuGalleryClient initialQuery={sp.query} />
+        <MenuGalleryClient initialQuery={sp.query} isLoggedIn={Boolean(session?.userId)} />
       </main>
     </div>
   );
