@@ -1,7 +1,7 @@
 import { createUIMessageStreamResponse, toUIMessageStream, type UIMessage } from 'ai';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { extractRetryAfterMs } from '@/lib/agent/model';
+import { extractRetryAfterMs, getFriendlyAgentError, isGroqLimitError } from '@/lib/agent/model';
 import { prepareGenieTurn, streamGenieTurn } from '@/lib/agent/run-genie';
 import { getAuthenticatedSession } from '@/lib/auth/session';
 import { getDomainService } from '@/lib/domain';
@@ -55,26 +55,23 @@ export async function POST(request: Request) {
         await prepared.close();
       },
       onError: (err) => {
-        const retryMs = extractRetryAfterMs(err);
-        if (retryMs !== null) {
-          return `Groq rate limit reached. Retry in about ${Math.ceil(retryMs / 1000)} seconds.`;
-        }
-        return err instanceof Error ? err.message : 'Genie encountered an error.';
+        console.error('Genie stream error:', err);
+        return getFriendlyAgentError(err);
       },
     });
 
     return createUIMessageStreamResponse({ stream: uiStream });
   } catch (error) {
     if (closeSession) await closeSession().catch(() => {});
-    const retryMs = extractRetryAfterMs(error);
-    if (retryMs !== null) {
+    if (isGroqLimitError(error)) {
+      const retryMs = extractRetryAfterMs(error) ?? 10_000;
       const secs = Math.ceil(retryMs / 1000);
       return NextResponse.json(
         {
           error: {
-            code: 'RATE_LIMITED',
-            message: `Groq rate limit reached. Retry in ${secs}s.`,
-            next_action: `Wait ${secs} seconds and send your message again.`,
+            code: 'BUSY',
+            message: getFriendlyAgentError(error),
+            next_action: `Wait ${secs} seconds and try again.`,
           },
         },
         { status: 429, headers: { 'Retry-After': String(secs) } },

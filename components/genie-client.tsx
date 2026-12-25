@@ -447,7 +447,9 @@ export function GenieClient({
 
           {error ? (
             <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
-              {error.message || 'Something went wrong while contacting Genie.'}
+              {/rate[\s_-]?limit|tokens per minute|\bTPM\b|request too large|org_|groq|dev tier/i.test(error.message || '')
+                ? 'Genie is handling a lot of requests right now. Please try again in a few seconds.'
+                : error.message || 'Something went wrong while contacting Genie.'}
             </div>
           ) : null}
 

@@ -37,3 +37,24 @@ export function extractRetryAfterMs(error: unknown): number | null {
   }
   return err.cause ? extractRetryAfterMs(err.cause) ?? 5000 : 5000;
 }
+export function isGroqLimitError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const err = error as { statusCode?: number; message?: string; cause?: unknown };
+  if (err.statusCode === 429 || err.statusCode === 413) return true;
+  if (
+    typeof err.message === 'string' &&
+    /\b(429|413)\b|rate[\s_-]?limit|tokens per minute|\bTPM\b|request too large|upgrade to dev tier/i.test(
+      err.message,
+    )
+  ) {
+    return true;
+  }
+  return err.cause ? isGroqLimitError(err.cause) : false;
+}
+
+export function getFriendlyAgentError(error: unknown): string {
+  if (isGroqLimitError(error)) {
+    return 'Genie is handling a lot of requests right now. Please try again in a few seconds.';
+  }
+  return 'Something went wrong while contacting Genie. Please try again in a moment.';
+}

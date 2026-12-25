@@ -16,7 +16,7 @@ import { extractRetryAfterMs, getAgentModel } from './model';
 import { buildGenieSystemPrompt } from './prompt';
 import { fetchWeatherContext, type WeatherContext } from './weather';
 
-const MAX_HISTORY_MESSAGES = 10;
+const MAX_HISTORY_MESSAGES = 6;
 const MAX_AGENT_STEPS = 6;
 
 function extractTextFromUIMessage(msg: UIMessage): string {
@@ -115,7 +115,31 @@ export async function prepareGenieTurn(params: {
     onCleanup: params.revokeOnClose,
   });
 
-  const modelMessages = await convertToModelMessages(trimmed);
+  // Compact older tool results to stay well within Groq free-tier 8,000 TPM limits.
+  const compacted = trimmed.map((msg, idx) => {
+    const isLatestAssistant = idx >= trimmed.length - 2;
+    if (msg.role !== 'assistant' || !Array.isArray(msg.parts)) return msg;
+    return {
+      ...msg,
+      parts: msg.parts.map((part) => {
+        if ((part.type.startsWith('tool-') || part.type === 'dynamic-tool') && 'output' in part) {
+          if (isLatestAssistant) return part;
+          const raw = part.output;
+          const text = (() => {
+            try {
+              const s = JSON.stringify(raw ?? '');
+              return s.length > 220 ? `${s.slice(0, 220)}…[truncated]` : s;
+            } catch {
+              return '[done]';
+            }
+          })();
+          return { ...part, output: { summary: text } };
+        }
+        return part;
+      }),
+    };
+  }) as UIMessage[];
+  const modelMessages = await convertToModelMessages(compacted);
 
   return {
     profile,
