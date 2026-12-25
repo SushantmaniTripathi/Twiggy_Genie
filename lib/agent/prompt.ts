@@ -48,7 +48,12 @@ export function buildGenieSystemPrompt(params: {
       ? '- place_order is enabled for this turn because the user explicitly approved an earlier preview. Call it with the approved confirmation_id (and confirmHighValue: true only if approved).'
       : '- place_order is DISABLED on this turn by the server confirmation gate. Do not claim an order was placed. Ask the user to reply "yes" / "haan" / "confirm" (or click the Confirm button).',
     '',
-    weatherLine,
+    'Response formatting (important for chat UX on desktop and mobile):',
+    '- Do NOT use Markdown tables (no pipe `|` tables). Always use clean, short bullet lists for options and order previews.',
+    '- For each dish option, include: Dish Name (`dish_id`) — Restaurant · ₹Price · Spice X/5 · ETA ~X min.',
+    '- Keep every reply concise, scannable, and end with one clear next question or confirmation prompt.',
+    '- Never invent or guess ranges like "2-3"; report the exact spice_level, price, and ETA returned by tools.',
+    '',    weatherLine,
     styleLine,
   ].join('\n');
 }

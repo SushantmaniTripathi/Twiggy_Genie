@@ -31,6 +31,58 @@ import type {
 } from '@/lib/domain/types';
 import { OrderTracker } from './order-tracker';
 
+function renderInline(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((segment, i) => {
+    if (segment.startsWith('**') && segment.endsWith('**') && segment.length > 4) {
+      return <strong key={i} className="font-semibold">{segment.slice(2, -2)}</strong>;
+    }
+    if (segment.startsWith('`') && segment.endsWith('`') && segment.length > 2) {
+      return (
+        <code key={i} translate="no" className="rounded bg-stone-200/70 px-1 py-0.5 font-mono text-[12px]">
+          {segment.slice(1, -1)}
+        </code>
+      );
+    }
+    return <span key={i}>{segment}</span>;
+  });
+}
+
+function FormattedMessageText({ text, isUser }: { text: string; isUser: boolean }) {
+  if (isUser) {
+    return <p className="whitespace-pre-wrap leading-relaxed">{text}</p>;
+  }
+  const lines = text.split(/\r?\n/);
+  const blocks: Array<{ type: 'p'; text: string } | { type: 'ul'; items: string[] }> = [];
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const bulletMatch = /^[-*•]\s+(.+)$/.exec(line);
+    if (bulletMatch?.[1]) {
+      const prev = blocks.at(-1);
+      if (prev && prev.type === 'ul') prev.items.push(bulletMatch[1]);
+      else blocks.push({ type: 'ul', items: [bulletMatch[1]] });
+    } else {
+      blocks.push({ type: 'p', text: line });
+    }
+  }
+  return (
+    <div className="space-y-1.5 leading-relaxed">
+      {blocks.map((block, idx) =>
+        block.type === 'ul' ? (
+          <ul key={idx} className="list-disc space-y-1 pl-4">
+            {block.items.map((item, j) => (
+              <li key={j}>{renderInline(item)}</li>
+            ))}
+          </ul>
+        ) : (
+          <p key={idx}>{renderInline(block.text)}</p>
+        ),
+      )}
+    </div>
+  );
+}
+
 function extractToolPayload(raw: unknown): Record<string, unknown> | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
@@ -327,9 +379,7 @@ export function GenieClient({
                   {msg.parts.map((part, idx) => {
                     if (isTextUIPart(part)) {
                       return (
-                        <p key={idx} className="whitespace-pre-wrap leading-relaxed">
-                          {part.text}
-                        </p>
+                        <FormattedMessageText key={idx} text={part.text} isUser={msg.role === 'user'} />
                       );
                     }
                     if (isToolUIPart(part)) {
