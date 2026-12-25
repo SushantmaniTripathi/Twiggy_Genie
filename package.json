@@ -18,6 +18,7 @@
     "eval": "tsx evals/run.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "4.0.138",
     "@ai-sdk/groq": "4.0.94",
     "@ai-sdk/mcp": "2.0.114",
     "@ai-sdk/react": "4.0.200",

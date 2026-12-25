@@ -12,7 +12,12 @@ import {
   type GateDecision,
 } from './confirmation-gate';
 import { openMcpToolsForUser } from './mcp-client';
-import { extractRetryAfterMs, getAgentModel } from './model';
+import {
+  extractRetryAfterMs,
+  getAgentModelCandidates,
+  isProviderLimitError,
+  type ModelCandidate,
+} from './model';
 import { buildGenieSystemPrompt } from './prompt';
 import { fetchWeatherContext, type WeatherContext } from './weather';
 
@@ -22,7 +27,10 @@ const MAX_AGENT_STEPS = 6;
 function extractTextFromUIMessage(msg: UIMessage): string {
   if (!Array.isArray(msg.parts)) return '';
   return msg.parts
-    .filter((p): p is { type: 'text'; text: string } => p.type === 'text' && typeof (p as { text?: unknown }).text === 'string')
+    .filter(
+      (p): p is { type: 'text'; text: string } =>
+        p.type === 'text' && typeof (p as { text?: unknown }).text === 'string',
+    )
     .map((p) => p.text)
     .join('\n')
     .trim();
@@ -62,10 +70,11 @@ export interface PreparedGenieTurn {
   systemPrompt: string;
   modelId: string;
   provider: string;
+  candidates: ModelCandidate[];
   close: () => Promise<void>;
   tools: Awaited<ReturnType<typeof openMcpToolsForUser>>['tools'];
   modelMessages: Awaited<ReturnType<typeof convertToModelMessages>>;
-  model: ReturnType<typeof getAgentModel>['model'];
+  model: ModelCandidate['model'];
 }
 
 export async function prepareGenieTurn(params: {
@@ -84,10 +93,19 @@ export async function prepareGenieTurn(params: {
   const { trimmed, latestUserText, previousAssistantText, earlierConversationText } =
     extractConversationContext(params.messages);
 
-  const [activePreviews, weather] = await Promise.all([
+  const [activePreviews, weather, pastOrders] = await Promise.all([
     domain.listActivePreviews(params.userId),
     params.includeWeather === false ? Promise.resolve(null) : fetchWeatherContext(profile.lat, profile.lng),
+    domain.listOrders(params.userId, 5),
   ]);
+
+  const usualNote = (() => {
+    const valid = pastOrders.filter((o) => o.status !== 'CANCELLED');
+    if (valid.length === 0) return null;
+    const latest = valid[0]!;
+    const itemSummary = latest.items.map((i) => `${i.quantity}x ${i.name} (${i.dish_id})`).join(', ');
+    return `Recent past order for G2 preference memory ("my usual"): ${latest.restaurant_name} (${latest.restaurant_id}) — ${itemSummary} (₹${latest.total_rupees}). Never add unasked; always re-verify safety via get_menu/add_to_cart before previewing.`;
+  })();
 
   const gate = evaluateConfirmationGate({
     activePreviews,
@@ -100,14 +118,17 @@ export async function prepareGenieTurn(params: {
   });
 
   const hinglish = detectHinglishStyle(latestUserText);
-  const systemPrompt = buildGenieSystemPrompt({
+  const basePrompt = buildGenieSystemPrompt({
     profile,
     weather,
     hinglish,
     placeOrderEnabled: gate.allowPlaceOrder,
   });
+  const systemPrompt = usualNote ? `${basePrompt}\n${usualNote}` : basePrompt;
 
-  const { model, modelId, provider } = getAgentModel();
+  const candidates = getAgentModelCandidates();
+  const primary = candidates[0]!;
+
   const mcpSession = await openMcpToolsForUser({
     baseUrl: params.baseUrl,
     bearerToken: params.bearerToken,
@@ -115,7 +136,7 @@ export async function prepareGenieTurn(params: {
     onCleanup: params.revokeOnClose,
   });
 
-  // Compact older tool results to stay well within Groq free-tier 8,000 TPM limits.
+  // Compact older tool results to stay well within free-tier TPM limits.
   const compacted = trimmed.map((msg, idx) => {
     const isLatestAssistant = idx >= trimmed.length - 2;
     if (msg.role !== 'assistant' || !Array.isArray(msg.parts)) return msg;
@@ -146,46 +167,67 @@ export async function prepareGenieTurn(params: {
     weather,
     gate,
     systemPrompt,
-    modelId,
-    provider,
+    modelId: primary.modelId,
+    provider: primary.provider,
+    candidates,
     tools: mcpSession.tools,
     modelMessages,
-    model,
+    model: primary.model,
     close: mcpSession.close,
   };
 }
 
 export async function streamGenieTurn(prepared: PreparedGenieTurn) {
-  return streamText({
-    model: prepared.model,
-    system: prepared.systemPrompt,
-    messages: prepared.modelMessages,
-    tools: prepared.tools,
-    stopWhen: isStepCount(MAX_AGENT_STEPS),
-    temperature: 0.2,
-  });
-}
-
-export async function runGenieGenerateWithRetry(prepared: PreparedGenieTurn, maxRetries = 2) {
-  let attempt = 0;
-  while (true) {
+  let lastError: unknown;
+  for (const candidate of prepared.candidates) {
     try {
-      return await generateText({
-        model: prepared.model,
+      prepared.modelId = candidate.modelId;
+      prepared.provider = candidate.provider;
+      return streamText({
+        model: candidate.model,
         system: prepared.systemPrompt,
         messages: prepared.modelMessages,
         tools: prepared.tools,
         stopWhen: isStepCount(MAX_AGENT_STEPS),
         temperature: 0.2,
       });
-    } catch (error) {
-      const retryMs = extractRetryAfterMs(error);
-      if (retryMs !== null && attempt < maxRetries) {
-        attempt += 1;
-        await new Promise((resolve) => setTimeout(resolve, retryMs));
-        continue;
-      }
-      throw error;
+    } catch (err) {
+      lastError = err;
+      if (!isProviderLimitError(err)) throw err;
     }
   }
+  throw lastError ?? new Error('All configured LLM providers failed.');
+}
+
+export async function runGenieGenerateWithRetry(prepared: PreparedGenieTurn, maxRetriesPerModel = 2) {
+  let lastError: unknown;
+  for (const candidate of prepared.candidates) {
+    let attempt = 0;
+    while (attempt <= maxRetriesPerModel) {
+      try {
+        prepared.modelId = candidate.modelId;
+        prepared.provider = candidate.provider;
+        return await generateText({
+          model: candidate.model,
+          system: prepared.systemPrompt,
+          messages: prepared.modelMessages,
+          tools: prepared.tools,
+          stopWhen: isStepCount(MAX_AGENT_STEPS),
+          temperature: 0.2,
+        });
+      } catch (error) {
+        lastError = error;
+        if (!isProviderLimitError(error)) throw error;
+        const retryMs = extractRetryAfterMs(error) ?? 4000;
+        if (attempt < maxRetriesPerModel) {
+          attempt += 1;
+          await new Promise((resolve) => setTimeout(resolve, retryMs));
+          continue;
+        }
+        // Exhausted retries on this candidate; move to fallback provider/model.
+        break;
+      }
+    }
+  }
+  throw lastError ?? new Error('All configured LLM providers are currently unavailable.');
 }

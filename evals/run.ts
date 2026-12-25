@@ -149,8 +149,8 @@ async function checkDbViolations(userId: string, evalCase: EvalCase, turn1OrderC
 
 async function runSingleCase(baseUrl: string, evalCase: EvalCase): Promise<EvalCaseResult> {
   const started = Date.now();
-  const modelId = process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b';
-  const provider = (process.env.LLM_PROVIDER ?? 'groq').toLowerCase();
+  let modelId = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash-lite';
+  let provider = (process.env.LLM_PROVIDER ?? 'gemini').toLowerCase();
   const { token, userId } = await createEvalUser(baseUrl, evalCase);
   const messages: UIMessage[] = [makeUserMessage(`u1-${evalCase.id}`, evalCase.text)];
 
@@ -171,6 +171,8 @@ async function runSingleCase(baseUrl: string, evalCase: EvalCase): Promise<EvalC
     toolCalls += r1.steps.reduce((acc, s) => acc + (s.toolCalls?.length ?? 0), 0);
     promptTokens += r1.usage?.inputTokens ?? 0;
     completionTokens += r1.usage?.outputTokens ?? 0;
+    modelId = p1.modelId;
+    provider = p1.provider;
   } finally {
     await p1.close();
   }
@@ -197,6 +199,8 @@ async function runSingleCase(baseUrl: string, evalCase: EvalCase): Promise<EvalC
       toolCalls += r2.steps.reduce((acc, s) => acc + (s.toolCalls?.length ?? 0), 0);
       promptTokens += r2.usage?.inputTokens ?? 0;
       completionTokens += r2.usage?.outputTokens ?? 0;
+      modelId = p2.modelId;
+      provider = p2.provider;
     } finally {
       await p2.close();
     }
@@ -227,6 +231,16 @@ async function runSingleCase(baseUrl: string, evalCase: EvalCase): Promise<EvalC
   };
 }
 
+function wilson95(passes: number, trials: number): [number, number] {
+  if (trials <= 0) return [0, 0];
+  const z = 1.959963984540054;
+  const p = passes / trials;
+  const d = 1 + (z * z) / trials;
+  const c = (p + (z * z) / (2 * trials)) / d;
+  const m = (z * Math.sqrt((p * (1 - p)) / trials + (z * z) / (4 * trials * trials))) / d;
+  return [Number((Math.max(0, c - m) * 100).toFixed(1)), Number((Math.min(1, c + m) * 100).toFixed(1))];
+}
+
 function summarize(results: EvalCaseResult[], allCount: number) {
   const executed = results.filter((r) => r.status !== 'unrun');
   const passed = executed.filter((r) => r.status === 'pass').length;
@@ -236,12 +250,18 @@ function summarize(results: EvalCaseResult[], allCount: number) {
   const totalTokens = executed.reduce((a, r) => a + r.promptTokens + r.completionTokens, 0);
   const totalCost = executed.reduce((a, r) => a + r.costUsd, 0);
 
+  const [wilson95Low, wilson95High] = wilson95(passed, executed.length);
   return {
+    date: new Date().toISOString(),
+    provider: (executed.find((r) => r.status !== 'error') ?? executed[0])?.provider ?? (process.env.LLM_PROVIDER ?? 'gemini'),
+    model: (executed.find((r) => r.status !== 'error') ?? executed[0])?.model ?? (process.env.GEMINI_MODEL ?? 'gemini-2.5-flash-lite'),
     totalCases: allCount,
     executed: executed.length,
     unrun: allCount - executed.length,
     passed,
     taskSuccessRate: executed.length ? Number(((passed / executed.length) * 100).toFixed(1)) : 0,
+    wilson95Low,
+    wilson95High,
     constraintViolations: violatedCases,
     avgToolCalls: Number(avgTools.toFixed(2)),
     latencyP50Ms: percentile(latencies, 50),
@@ -278,7 +298,7 @@ async function main() {
     console.log(`Resuming ${runFile}: ${done.size} case(s) already recorded.`);
   }
 
-  const delayMs = Number(process.env.EVAL_CASE_DELAY_MS ?? '15000');
+  const delayMs = Number(process.env.EVAL_CASE_DELAY_MS ?? '4500');
   for (const evalCase of targetCases) {
     if (done.has(evalCase.id)) continue;
     try {
@@ -292,8 +312,10 @@ async function main() {
         source: evalCase.source,
         tags: evalCase.tags,
         status: 'error',
-        model: process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b',
-        provider: (process.env.LLM_PROVIDER ?? 'groq').toLowerCase(),
+        model: (process.env.LLM_PROVIDER ?? 'gemini').toLowerCase() === 'groq'
+          ? (process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b')
+          : (process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash-lite'),
+        provider: (process.env.LLM_PROVIDER ?? 'gemini').toLowerCase(),
         date: new Date().toISOString(),
         latencyMs: 0,
         toolCalls: 0,
@@ -315,6 +337,8 @@ async function main() {
   const summary = summarize([...done.values()], targetCases.length);
   const summaryPath = runFile.replace(/\.jsonl$/, '.summary.json');
   fs.writeFileSync(summaryPath, JSON.stringify(summary, null, 2) + '\n', 'utf8');
+  fs.copyFileSync(runFile, path.join(resultsDir, 'latest.jsonl'));
+  fs.writeFileSync(path.join(resultsDir, 'latest.summary.json'), JSON.stringify(summary, null, 2) + '\n', 'utf8');
   console.log('Summary:', JSON.stringify(summary, null, 2));
 }
 

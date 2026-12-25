@@ -13,12 +13,18 @@ import {
   CheckCircle2,
   CloudRain,
   Loader2,
+  Mic,
+  MicOff,
   Minus,
   Plus,
+  RotateCcw,
   Send,
   ShieldAlert,
+  ShieldCheck,
   ShoppingBag,
   Trash2,
+  Volume2,
+  VolumeX,
   Wrench,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
@@ -29,6 +35,7 @@ import type {
   PreviewOrderResult,
   ProfileRecord,
 } from '@/lib/domain/types';
+import type { UsualSuggestion } from '@/lib/domain/usual';
 import { OrderTracker } from './order-tracker';
 
 function renderInline(text: string) {
@@ -109,21 +116,11 @@ function summarizeResult(output: unknown, isError: boolean): { text: string; blo
     const msg = typeof payload.message === 'string' ? payload.message : payload.code;
     return { text: `${payload.code}: ${msg}`.slice(0, 120), blockedCode: payload.code };
   }
-  if (Array.isArray(payload.restaurants)) {
-    return { text: `${payload.restaurants.length} of ${String(payload.total ?? payload.restaurants.length)} restaurants`, blockedCode: null };
-  }
-  if (Array.isArray(payload.dishes)) {
-    return { text: `${payload.dishes.length} of ${String(payload.total ?? payload.dishes.length)} dishes`, blockedCode: null };
-  }
-  if (typeof payload.confirmation_id === 'string' && typeof payload.total_rupees === 'number') {
-    return { text: `Preview ₹${payload.total_rupees} · ETA ${String(payload.eta_minutes ?? '?')} min`, blockedCode: null };
-  }
-  if (typeof payload.item_count === 'number') {
-    return { text: `${payload.item_count} item(s) · ₹${String(payload.total_rupees ?? 0)}`, blockedCode: null };
-  }
-  if (typeof payload.status === 'string' && typeof payload.id === 'string') {
-    return { text: `Order ${payload.status} · ₹${String(payload.total_rupees ?? '')}`, blockedCode: null };
-  }
+  if (Array.isArray(payload.restaurants)) return { text: `${payload.restaurants.length} of ${String(payload.total ?? payload.restaurants.length)} restaurants`, blockedCode: null };
+  if (Array.isArray(payload.dishes)) return { text: `${payload.dishes.length} of ${String(payload.total ?? payload.dishes.length)} dishes`, blockedCode: null };
+  if (typeof payload.confirmation_id === 'string' && typeof payload.total_rupees === 'number') return { text: `Preview ₹${payload.total_rupees} · ETA ${String(payload.eta_minutes ?? '?')} min`, blockedCode: null };
+  if (typeof payload.item_count === 'number') return { text: `${payload.item_count} item(s) · ₹${String(payload.total_rupees ?? 0)}`, blockedCode: null };
+  if (typeof payload.status === 'string' && typeof payload.id === 'string') return { text: `Order ${payload.status} · ₹${String(payload.total_rupees ?? '')}`, blockedCode: null };
   return { text: isError ? 'Error' : 'Done', blockedCode: null };
 }
 
@@ -133,6 +130,14 @@ const STARTER_PROMPTS = [
   'Find a Jain gluten-free meal near me',
   'Show dessert options under ₹150',
 ];
+
+type BrowserRecognition = {
+  lang: string; interimResults: boolean; maxAlternatives: number;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void; stop: () => void;
+};
 
 export function GenieClient({
   profile,
@@ -148,28 +153,52 @@ export function GenieClient({
   const [cartError, setCartError] = useState<string | null>(null);
   const [activeOrder, setActiveOrder] = useState<OrderSummary | null>(initialOrder);
   const [weather, setWeather] = useState<WeatherContext | null>(null);
+  const [usual, setUsual] = useState<UsualSuggestion | null>(null);
+  const [usualBusy, setUsualBusy] = useState(false);
   const [draft, setDraft] = useState('');
   const [hvApprovalForId, setHvApprovalForId] = useState<string | null>(null);
+  const [voiceProvider, setVoiceProvider] = useState<'browser' | 'deepgram'>('browser');
+  const [voiceLang, setVoiceLang] = useState<'en-IN' | 'hi-IN'>('en-IN');
+  const [listening, setListening] = useState(false);
+  const [speakReplies, setSpeakReplies] = useState(false);
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
+
   const seenFinishedCalls = useRef<Set<string>>(new Set());
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
-
+  const lastSpokenId = useRef<string | null>(null);
+  const recognitionRef = useRef<BrowserRecognition | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
   const transport = useMemo(() => new DefaultChatTransport({ api: '/api/chat' }), []);
 
   const refreshCart = useCallback(async () => {
     try {
       const res = await fetch('/api/cart', { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = (await res.json()) as CartSummary;
-      setCart(data);
-    } catch {
-      // Non-fatal refresh failure.
-    }
+      if (res.ok) setCart((await res.json()) as CartSummary);
+    } catch {}
   }, []);
 
   const { messages, sendMessage, status, error, stop } = useChat<UIMessage>({
     transport,
-    onFinish: () => {
+    onFinish: ({ message }) => {
       void refreshCart();
+      if (!speakReplies || message.role !== 'assistant' || lastSpokenId.current === message.id) return;
+      lastSpokenId.current = message.id;
+      const text = message.parts.filter(isTextUIPart).map((p) => p.text).join(' ').replace(/[*_`#]/g, '').slice(0, 600);
+      if (!text) return;
+      const speakBrowser = () => {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = voiceLang;
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(u);
+        }
+      };
+      if (voiceProvider === 'deepgram') {
+        fetch('/api/voice/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) })
+          .then((r) => (r.ok ? r.blob() : Promise.reject(new Error('tts'))))
+          .then((b) => { const url = URL.createObjectURL(b); const a = new Audio(url); a.onended = () => URL.revokeObjectURL(url); void a.play(); })
+          .catch(speakBrowser);
+      } else speakBrowser();
     },
   });
 
@@ -177,163 +206,158 @@ export function GenieClient({
 
   useEffect(() => {
     let active = true;
-    fetch('/api/weather', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: { weather?: WeatherContext | null } | null) => {
-        if (active && data?.weather) setWeather(data.weather);
-      })
-      .catch(() => {});
+    fetch('/api/weather', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d: { weather?: WeatherContext | null } | null) => { if (active && d?.weather) setWeather(d.weather); }).catch(() => {});
+    fetch('/api/usual', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d: { usual?: UsualSuggestion | null } | null) => { if (active && d?.usual) setUsual(d.usual); }).catch(() => {});
+    fetch('/api/voice/config', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d: { provider?: 'browser' | 'deepgram' } | null) => { if (active && d?.provider) setVoiceProvider(d.provider); }).catch(() => {});
     return () => {
       active = false;
+      try { recognitionRef.current?.stop(); } catch {}
+      try {
+        if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+          recorderRef.current.onstop = null;
+          recorderRef.current.stream.getTracks().forEach((t) => t.stop());
+          recorderRef.current.stop();
+        }
+      } catch {}
     };
   }, []);
 
   useEffect(() => {
-    const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    scrollEndRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'end' });
+    const rm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollEndRef.current?.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'end' });
   }, [messages, isBusy]);
 
-  // Extract latest preview_order result and latest placed order from tool parts
   const { pendingPreview, latestToolOrder } = useMemo(() => {
     let preview: PreviewOrderResult | null = null;
     let placedOrder: OrderSummary | null = null;
-    let clearedAfterPreview = false;
-
+    let cleared = false;
     for (const msg of messages) {
       if (msg.role !== 'assistant') continue;
       for (const part of msg.parts) {
-        if (!isToolUIPart(part)) continue;
-        if (part.state !== 'output-available') continue;
+        if (!isToolUIPart(part) || part.state !== 'output-available') continue;
         const name = getToolOrDynamicToolName(part);
         const payload = extractToolPayload(part.output);
         if (!payload) continue;
-        const rawIsError = (part.output as { isError?: boolean } | null)?.isError === true || typeof payload.code === 'string';
-        if (rawIsError) continue;
-
-        if (name === 'preview_order' && typeof payload.confirmation_id === 'string') {
-          preview = payload as unknown as PreviewOrderResult;
-          clearedAfterPreview = false;
-        }
+        if ((part.output as { isError?: boolean } | null)?.isError === true || typeof payload.code === 'string') continue;
+        if (name === 'preview_order' && typeof payload.confirmation_id === 'string') { preview = payload as unknown as PreviewOrderResult; cleared = false; }
         if ((name === 'place_order' || name === 'track_order' || name === 'cancel_order') && typeof payload.status === 'string' && typeof payload.id === 'string') {
           placedOrder = payload as unknown as OrderSummary;
-          if (name === 'place_order') clearedAfterPreview = true;
+          if (name === 'place_order') cleared = true;
         }
       }
     }
-
-    return {
-      pendingPreview: clearedAfterPreview ? null : preview,
-      latestToolOrder: placedOrder,
-    };
+    return { pendingPreview: cleared ? null : preview, latestToolOrder: placedOrder };
   }, [messages]);
 
-  const effectiveOrder =
-    latestToolOrder && (!activeOrder || latestToolOrder.id !== activeOrder.id)
-      ? latestToolOrder
-      : activeOrder;
-  const hvChecked =
-    Boolean(pendingPreview?.confirmation_id) &&
-    hvApprovalForId === pendingPreview?.confirmation_id;
+  const effectiveOrder = latestToolOrder && (!activeOrder || latestToolOrder.id !== activeOrder.id) ? latestToolOrder : activeOrder;
+  const hvChecked = Boolean(pendingPreview?.confirmation_id) && hvApprovalForId === pendingPreview?.confirmation_id;
 
-  // Refresh live cart when any cart/order tool finishes streaming
   useEffect(() => {
     let shouldRefresh = false;
     for (const msg of messages) {
       if (msg.role !== 'assistant') continue;
       for (const part of msg.parts) {
-        if (!isToolUIPart(part) || part.state !== 'output-available') continue;
-        const callId = part.toolCallId;
-        if (seenFinishedCalls.current.has(callId)) continue;
-        seenFinishedCalls.current.add(callId);
+        if (!isToolUIPart(part) || part.state !== 'output-available' || seenFinishedCalls.current.has(part.toolCallId)) continue;
+        seenFinishedCalls.current.add(part.toolCallId);
         const name = getToolOrDynamicToolName(part);
-        if (name === 'add_to_cart' || name === 'preview_order' || name === 'place_order') {
-          shouldRefresh = true;
-        }
+        if (name === 'add_to_cart' || name === 'preview_order' || name === 'place_order') shouldRefresh = true;
       }
     }
     if (!shouldRefresh) return;
     let active = true;
-    fetch('/api/cart', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: CartSummary | null) => {
-        if (active && data) setCart(data);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
+    fetch('/api/cart', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d: CartSummary | null) => { if (active && d) setCart(d); }).catch(() => {});
+    return () => { active = false; };
   }, [messages]);
 
   async function adjustQty(dishId: string, nextQuantity: number) {
-    setCartBusy(true);
-    setCartError(null);
+    setCartBusy(true); setCartError(null);
     try {
-      const res = await fetch('/api/cart/items', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dishId, quantity: Math.max(0, nextQuantity) }),
-      });
+      const res = await fetch('/api/cart/items', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dishId, quantity: Math.max(0, nextQuantity) }) });
       const json = await res.json().catch(() => null);
-      if (!res.ok) {
-        setCartError(json?.error?.message ?? 'Could not update cart item.');
-        return;
-      }
+      if (!res.ok) { setCartError(json?.error?.message ?? 'Could not update cart item.'); return; }
       setCart(json as CartSummary);
-    } catch (err) {
-      setCartError(err instanceof Error ? err.message : 'Could not update cart item.');
-    } finally {
-      setCartBusy(false);
+    } catch { setCartError('Could not update cart item.'); } finally { setCartBusy(false); }
+  }
+
+  async function reorderUsual() {
+    if (!usual || usualBusy) return;
+    setUsualBusy(true); setCartError(null);
+    try {
+      const res = await fetch('/api/usual', { method: 'POST' });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) { setCartError(json?.error?.message ?? 'Your usual order is unavailable right now.'); return; }
+      if (json?.cart) setCart(json.cart as CartSummary);
+    } catch { setCartError('Could not load your usual order.'); } finally { setUsualBusy(false); }
+  }
+
+  async function toggleMic() {
+    setVoiceNote(null);
+    if (listening) { recognitionRef.current?.stop(); recorderRef.current?.stop(); setListening(false); return; }
+    if (voiceProvider === 'deepgram' && typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const rec = new MediaRecorder(stream);
+        const chunks: BlobPart[] = [];
+        rec.ondataavailable = (ev) => { if (ev.data.size > 0) chunks.push(ev.data); };
+        rec.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop()); setListening(false);
+          const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+          setVoiceNote('Transcribing…');
+          const res = await fetch('/api/voice/stt', { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+          const json = await res.json().catch(() => null);
+          if (res.ok && json?.transcript) { setDraft((p) => (p ? `${p} ${String(json.transcript)}` : String(json.transcript))); setVoiceNote(null); }
+          else setVoiceNote('Voice server busy — please type or retry.');
+        };
+        recorderRef.current = rec; rec.start(); setListening(true); return;
+      } catch { setVoiceNote('Microphone permission denied.'); return; }
     }
+    const w = window as unknown as { SpeechRecognition?: new () => BrowserRecognition; webkitSpeechRecognition?: new () => BrowserRecognition };
+    const Rec = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Rec) { setVoiceNote('Free browser voice requires Chrome, Edge, or Safari.'); return; }
+    const recognition = new Rec();
+    recognition.lang = voiceLang; recognition.interimResults = false; recognition.maxAlternatives = 1;
+    recognition.onresult = (ev) => { const t = ev.results?.[0]?.[0]?.transcript?.trim() ?? ''; if (t) setDraft((p) => (p ? `${p} ${t}` : t)); };
+    recognition.onerror = (ev) => { setVoiceNote(ev.error === 'not-allowed' ? 'Microphone blocked.' : 'Could not hear clearly. Try again.'); setListening(false); };
+    recognition.onend = () => setListening(false);
+    recognitionRef.current = recognition; setListening(true); recognition.start();
   }
 
-  function submitText(text: string) {
-    const trimmed = text.trim();
-    if (!trimmed || isBusy) return;
-    setDraft('');
-    void sendMessage({ text: trimmed });
-  }
-
-  function onFormSubmit(e: FormEvent) {
-    e.preventDefault();
-    submitText(draft);
-  }
-
+  function submitText(text: string) { const t = text.trim(); if (!t || isBusy) return; setDraft(''); void sendMessage({ text: t }); }
+  function onFormSubmit(e: FormEvent) { e.preventDefault(); submitText(draft); }
   function confirmPendingOrder() {
-    if (!pendingPreview || isBusy) return;
-    if (pendingPreview.requires_high_value_confirmation && !hvChecked) return;
-    const text = pendingPreview.requires_high_value_confirmation
-      ? `Yes, confirm high-value order above ₹2,000 (₹${pendingPreview.total_rupees})`
-      : 'confirm';
-    void sendMessage(
-      { text },
-      {
-        body: {
-          confirmOrderId: pendingPreview.confirmation_id,
-          confirmHighValue: pendingPreview.requires_high_value_confirmation ? hvChecked : false,
-        },
-      },
-    );
+    if (!pendingPreview || isBusy || (pendingPreview.requires_high_value_confirmation && !hvChecked)) return;
+    const text = pendingPreview.requires_high_value_confirmation ? `Yes, confirm high-value order above ₹2,000 (₹${pendingPreview.total_rupees})` : 'confirm';
+    void sendMessage({ text }, { body: { confirmOrderId: pendingPreview.confirmation_id, confirmHighValue: pendingPreview.requires_high_value_confirmation ? hvChecked : false } });
   }
+
+  const friendlyError = error
+    ? /rate[\s_-]?limit|tokens per minute|\bTPM\b|request too large|quota|resource[\s_-]?exhausted|org_|groq|gemini|dev tier/i.test(error.message || '')
+      ? 'Genie is handling a lot of requests right now. Please try again in a few seconds.'
+      : error.message || 'Something went wrong while contacting Genie.'
+    : null;
 
   return (
     <div className="mx-auto grid min-h-[calc(100vh-3.5rem)] max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_360px]">
-      {/* Left: Streaming Genie chat with visible tool trace */}
       <section className="flex min-h-[70vh] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-3">
           <div>
             <h1 className="text-base font-semibold text-stone-900">Genie Assistant</h1>
             <p className="text-xs text-stone-500">
-              {profile.city} · {profile.diet}
-              {profile.allergens.length > 0 ? ` · no ${profile.allergens.join(', ')}` : ''}
-              {profile.default_budget_paise ? ` · budget ₹${Math.round(profile.default_budget_paise / 100)}` : ''}
+              {profile.city} · {profile.diet}{profile.allergens.length > 0 ? ` · no ${profile.allergens.join(', ')}` : ''}{profile.default_budget_paise ? ` · budget ₹${Math.round(profile.default_budget_paise / 100)}` : ''}
             </p>
           </div>
-          {weather ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-900">
-              <CloudRain className="h-3.5 w-3.5" aria-hidden="true" />
-              {weather.temperatureC}°C · {weather.condition} · {weather.mealSlot}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
+              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+              Diet · Allergens · Injection Guard
             </span>
-          ) : null}
+            {weather ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-900">
+                <CloudRain className="h-3 w-3" aria-hidden="true" />
+                {weather.temperatureC}°C · {weather.condition} · {weather.mealSlot}
+              </span>
+            ) : null}
+          </div>
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
@@ -341,23 +365,18 @@ export function GenieClient({
             <div className="flex h-full flex-col items-start justify-center gap-4 py-8">
               <div>
                 <p className="text-lg font-semibold text-stone-900">What are you craving today?</p>
-                <p className="mt-1 text-sm text-stone-600">
-                  Ask in English or Hinglish. Genie uses Twiggy MCP tools and checks your diet, allergens, and budget before ordering.
-                </p>
-                {weather ? (
-                  <p className="mt-2 rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-600">
-                    Suggestion: {weather.suggestionHint}
-                  </p>
-                ) : null}
+                <p className="mt-1 text-sm text-stone-600">Type or tap the mic in English or Hinglish. Genie checks diet, allergens, budget, and preview confirmation before ordering.</p>
+                {weather ? <p className="mt-2 rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-600">Suggestion: {weather.suggestionHint}</p> : null}
               </div>
+              {usual && usual.all_safe ? (
+                <button type="button" disabled={usualBusy} onClick={reorderUsual} className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  {usualBusy ? 'Adding usual…' : `Your usual: ${usual.restaurant_name} · ₹${usual.total_rupees}`}
+                </button>
+              ) : null}
               <div className="flex flex-wrap gap-2">
                 {STARTER_PROMPTS.map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    onClick={() => submitText(prompt)}
-                    className="rounded-full border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-orange-400 hover:bg-orange-50 hover:text-orange-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
-                  >
+                  <button key={prompt} type="button" onClick={() => submitText(prompt)} className="rounded-full border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-orange-400 hover:bg-orange-50 hover:text-orange-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600">
                     {prompt}
                   </button>
                 ))}
@@ -365,68 +384,28 @@ export function GenieClient({
             </div>
           ) : (
             messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
-                <div
-                  className={`max-w-[88%] space-y-2 rounded-2xl px-4 py-2.5 text-sm ${
-                    msg.role === 'user'
-                      ? 'bg-stone-900 text-white'
-                      : 'bg-stone-100 text-stone-900'
-                  }`}
-                >
+              <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[88%] space-y-2 rounded-2xl px-4 py-2.5 text-sm ${msg.role === 'user' ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-900'}`}>
                   {msg.parts.map((part, idx) => {
-                    if (isTextUIPart(part)) {
-                      return (
-                        <FormattedMessageText key={idx} text={part.text} isUser={msg.role === 'user'} />
-                      );
-                    }
+                    if (isTextUIPart(part)) return <FormattedMessageText key={idx} text={part.text} isUser={msg.role === 'user'} />;
                     if (isToolUIPart(part)) {
                       const toolName = getToolOrDynamicToolName(part);
                       const isDone = part.state === 'output-available';
                       const isErr = part.state === 'output-error';
                       const outputRaw = isDone ? part.output : undefined;
                       const payload = isDone ? extractToolPayload(outputRaw) : null;
-                      const toolFlaggedErr =
-                        isErr ||
-                        (outputRaw as { isError?: boolean } | null)?.isError === true ||
-                        typeof payload?.code === 'string';
-                      const summary = isDone
-                        ? summarizeResult(outputRaw, toolFlaggedErr)
-                        : isErr
-                          ? { text: part.errorText || 'Tool failed', blockedCode: null }
-                          : { text: 'Running…', blockedCode: null };
-
+                      const toolFlaggedErr = isErr || (outputRaw as { isError?: boolean } | null)?.isError === true || typeof payload?.code === 'string';
+                      const summary = isDone ? summarizeResult(outputRaw, toolFlaggedErr) : isErr ? { text: part.errorText || 'Tool failed', blockedCode: null } : { text: 'Running…', blockedCode: null };
                       return (
-                        <div
-                          key={part.toolCallId}
-                          className={`rounded-lg border px-2.5 py-1.5 text-xs ${
-                            toolFlaggedErr
-                              ? 'border-red-200 bg-red-50 text-red-900'
-                              : isDone
-                                ? 'border-stone-200 bg-white text-stone-700'
-                                : 'border-amber-200 bg-amber-50 text-amber-900'
-                          }`}
-                        >
+                        <div key={part.toolCallId} className={`rounded-lg border px-2.5 py-1.5 text-xs ${toolFlaggedErr ? 'border-red-200 bg-red-50 text-red-900' : isDone ? 'border-stone-200 bg-white text-stone-700' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
                           <div className="flex items-center justify-between gap-2">
                             <span translate="no" className="inline-flex items-center gap-1 font-mono font-medium">
-                              {toolFlaggedErr ? (
-                                <ShieldAlert className="h-3.5 w-3.5 text-red-600" aria-hidden="true" />
-                              ) : isDone ? (
-                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                              ) : (
-                                <Wrench className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
-                              )}
+                              {toolFlaggedErr ? <ShieldAlert className="h-3.5 w-3.5 text-red-600" aria-hidden="true" /> : isDone ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" /> : <Wrench className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />}
                               {toolName}
                             </span>
-                            <span className="rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide">
-                              {toolFlaggedErr ? summary.blockedCode ?? 'error' : isDone ? 'done' : 'running'}
-                            </span>
+                            <span className="rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide">{toolFlaggedErr ? summary.blockedCode ?? 'error' : isDone ? 'done' : 'running'}</span>
                           </div>
-                          <p translate="no" className="mt-1 truncate font-mono text-[11px] text-stone-500">
-                            {summarizeInput(part.input)}
-                          </p>
+                          <p translate="no" className="mt-1 truncate font-mono text-[11px] text-stone-500">{summarizeInput(part.input)}</p>
                           <p className="mt-0.5 text-[11px]">{summary.text}</p>
                         </div>
                       );
@@ -437,188 +416,80 @@ export function GenieClient({
               </div>
             ))
           )}
-
-          {isBusy ? (
-            <div role="status" aria-live="polite" className="flex items-center gap-2 text-xs text-stone-500">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              Genie is thinking…
-            </div>
-          ) : null}
-
-          {error ? (
-            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
-              {/rate[\s_-]?limit|tokens per minute|\bTPM\b|request too large|org_|groq|dev tier/i.test(error.message || '')
-                ? 'Genie is handling a lot of requests right now. Please try again in a few seconds.'
-                : error.message || 'Something went wrong while contacting Genie.'}
-            </div>
-          ) : null}
-
+          {isBusy ? <div role="status" aria-live="polite" className="flex items-center gap-2 text-xs text-stone-500"><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Genie is thinking…</div> : null}
+          {friendlyError ? <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{friendlyError}</div> : null}
           <div ref={scrollEndRef} />
         </div>
 
         <form onSubmit={onFormSubmit} className="border-t border-stone-200 p-3">
-          <div className="flex items-center gap-2">
-            <label htmlFor="genie-input" className="sr-only">
-              Message Genie
-            </label>
-            <input
-              id="genie-input"
-              name="message"
-              type="text"
-              autoComplete="off"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder="e.g. spicy veg under ₹300, no peanuts, make it two…"
-              className="min-w-0 flex-1 rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
-            />
+          {voiceNote ? <p className="mb-1.5 text-[11px] text-amber-800" aria-live="polite">{voiceNote}</p> : null}
+          <div className="flex items-center gap-1.5">
+            <button type="button" onClick={() => setVoiceLang((p) => (p === 'en-IN' ? 'hi-IN' : 'en-IN'))} title="Toggle voice language (English / Hindi)" className="shrink-0 rounded-lg border border-stone-300 px-2 py-2.5 text-[11px] font-semibold text-stone-700 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600">{voiceLang === 'en-IN' ? 'EN' : 'HI'}</button>
+            <button type="button" onClick={toggleMic} aria-label={listening ? 'Stop voice input' : 'Start voice input'} title={voiceProvider === 'deepgram' ? 'Voice input (Deepgram)' : 'Free unlimited browser voice input'} className={`shrink-0 rounded-xl border p-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${listening ? 'border-red-500 bg-red-600 text-white' : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-100'}`}>
+              {listening ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
+            </button>
+            <button type="button" onClick={() => setSpeakReplies((p) => !p)} aria-pressed={speakReplies} aria-label={speakReplies ? 'Mute spoken replies' : 'Read replies aloud'} title={speakReplies ? 'Voice output ON' : 'Voice output OFF'} className={`shrink-0 rounded-xl border p-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${speakReplies ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-stone-300 bg-white text-stone-600 hover:bg-stone-100'}`}>
+              {speakReplies ? <Volume2 className="h-4 w-4" aria-hidden="true" /> : <VolumeX className="h-4 w-4" aria-hidden="true" />}
+            </button>
+            <label htmlFor="genie-input" className="sr-only">Message Genie</label>
+            <input id="genie-input" name="message" type="text" autoComplete="off" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Spicy veg under ₹300, no peanuts…" className="min-w-0 flex-1 rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600" />
             {isBusy ? (
-              <button
-                type="button"
-                onClick={stop}
-                className="shrink-0 rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
-              >
-                Stop
-              </button>
+              <button type="button" onClick={stop} className="shrink-0 rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600">Stop</button>
             ) : (
-              <button
-                type="submit"
-                disabled={!draft.trim()}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-orange-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
-                aria-label="Send message"
-              >
-                <Send className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Send</span>
+              <button type="submit" disabled={!draft.trim()} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-orange-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600" aria-label="Send message">
+                <Send className="h-4 w-4" aria-hidden="true" /><span className="hidden sm:inline">Send</span>
               </button>
             )}
           </div>
         </form>
       </section>
 
-      {/* Right: Live cart + explicit preview confirmation + SSE order tracker */}
       <aside className="space-y-4">
         <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <ShoppingBag className="h-4 w-4 text-orange-600" aria-hidden="true" />
-              <h2 className="text-sm font-semibold text-stone-900">Live cart</h2>
-            </div>
+            <div className="flex items-center gap-2"><ShoppingBag className="h-4 w-4 text-orange-600" aria-hidden="true" /><h2 className="text-sm font-semibold text-stone-900">Live cart</h2></div>
             <span className="text-xs text-stone-500 tabular-nums">{cart.item_count} item(s)</span>
           </div>
-
-          {cart.restaurant ? (
-            <p className="mt-2 text-xs text-stone-600">
-              {cart.restaurant.name} · ETA {cart.restaurant.eta_minutes} min
-              {!cart.restaurant.is_open ? (
-                <span className="ml-1 font-medium text-red-700">(Closed)</span>
-              ) : null}
-            </p>
-          ) : null}
-
-          {cart.safety_issues.length > 0 ? (
-            <div role="alert" className="mt-3 space-y-1 rounded-lg border border-red-200 bg-red-50 p-2 text-xs text-red-800">
-              {cart.safety_issues.map((issue) => (
-                <p key={issue.dish_id}>
-                  <strong>{issue.code}:</strong> {issue.message}
-                </p>
-              ))}
-            </div>
-          ) : null}
-
-          {cartError ? (
-            <p role="alert" className="mt-2 rounded bg-red-50 px-2 py-1 text-xs text-red-700">
-              {cartError}
-            </p>
-          ) : null}
-
+          {cart.restaurant ? <p className="mt-2 text-xs text-stone-600">{cart.restaurant.name} · ETA {cart.restaurant.eta_minutes} min{!cart.restaurant.is_open ? <span className="ml-1 font-medium text-red-700">(Closed)</span> : null}</p> : null}
+          {cart.safety_issues.length > 0 ? <div role="alert" className="mt-3 space-y-1 rounded-lg border border-red-200 bg-red-50 p-2 text-xs text-red-800">{cart.safety_issues.map((i) => <p key={i.dish_id}><strong>{i.code}:</strong> {i.message}</p>)}</div> : null}
+          {cartError ? <p role="alert" className="mt-2 rounded bg-red-50 px-2 py-1 text-xs text-red-700">{cartError}</p> : null}
           {cart.items.length === 0 ? (
-            <p className="py-6 text-center text-xs text-stone-500">
-              Your cart is empty. Ask Genie to add something safe.
-            </p>
+            <p className="py-6 text-center text-xs text-stone-500">Your cart is empty. Ask Genie or tap the mic to add something safe.</p>
           ) : (
             <ul className="mt-3 divide-y divide-stone-100">
               {cart.items.map((item) => (
                 <li key={item.dish_id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-stone-900">{item.name}</p>
-                    <p className="text-stone-500 tabular-nums">₹{item.unit_price_rupees} each</p>
-                  </div>
+                  <div className="min-w-0"><p className="truncate font-medium text-stone-900">{item.name}</p><p className="text-stone-500 tabular-nums">₹{item.unit_price_rupees} each</p></div>
                   <div className="flex shrink-0 items-center gap-1">
-                    <button
-                      type="button"
-                      disabled={cartBusy}
-                      aria-label={`Decrease quantity of ${item.name}`}
-                      onClick={() => adjustQty(item.dish_id, item.quantity - 1)}
-                      className="rounded border border-stone-300 p-1 hover:bg-stone-100 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
-                    >
-                      {item.quantity === 1 ? (
-                        <Trash2 className="h-3 w-3 text-red-600" aria-hidden="true" />
-                      ) : (
-                        <Minus className="h-3 w-3" aria-hidden="true" />
-                      )}
-                    </button>
+                    <button type="button" disabled={cartBusy} aria-label={`Decrease quantity of ${item.name}`} onClick={() => adjustQty(item.dish_id, item.quantity - 1)} className="rounded border border-stone-300 p-1 hover:bg-stone-100 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600">{item.quantity === 1 ? <Trash2 className="h-3 w-3 text-red-600" aria-hidden="true" /> : <Minus className="h-3 w-3" aria-hidden="true" />}</button>
                     <span className="w-6 text-center font-medium tabular-nums">{item.quantity}</span>
-                    <button
-                      type="button"
-                      disabled={cartBusy}
-                      aria-label={`Increase quantity of ${item.name}`}
-                      onClick={() => adjustQty(item.dish_id, item.quantity + 1)}
-                      className="rounded border border-stone-300 p-1 hover:bg-stone-100 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
-                    >
-                      <Plus className="h-3 w-3" aria-hidden="true" />
-                    </button>
+                    <button type="button" disabled={cartBusy} aria-label={`Increase quantity of ${item.name}`} onClick={() => adjustQty(item.dish_id, item.quantity + 1)} className="rounded border border-stone-300 p-1 hover:bg-stone-100 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"><Plus className="h-3 w-3" aria-hidden="true" /></button>
                   </div>
                 </li>
               ))}
             </ul>
           )}
-
           {cart.items.length > 0 ? (
-            <div className="mt-3 flex items-center justify-between border-t border-stone-200 pt-3 text-sm font-semibold text-stone-900 tabular-nums">
-              <span>Total</span>
-              <span>₹{cart.total_rupees}</span>
+            <div className="mt-3 space-y-1 border-t border-stone-200 pt-3 text-xs text-stone-600 tabular-nums">
+              <div className="flex justify-between"><span>Subtotal</span><span>₹{cart.subtotal_rupees}</span></div>
+              <div className="flex justify-between"><span>Packaging &amp; Delivery (demo)</span><span>₹0</span></div>
+              <div className="flex justify-between"><span>GST (demo)</span><span>₹0</span></div>
+              <div className="flex items-center justify-between pt-1 text-sm font-semibold text-stone-900"><span>Total at door</span><span>₹{cart.total_rupees}</span></div>
             </div>
           ) : null}
-
           {pendingPreview ? (
             <div className="mt-4 space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs">
-              <p className="font-semibold text-amber-950">
-                Ready to confirm · ₹{pendingPreview.total_rupees}
-              </p>
-              <p className="font-mono text-[11px] text-amber-900">
-                {pendingPreview.confirmation_id.slice(0, 18)}…
-              </p>
-              {pendingPreview.over_budget ? (
-                <p className="flex items-start gap-1 text-amber-900">
-                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  Over your budget of ₹{pendingPreview.budget_rupees}.
-                </p>
-              ) : null}
+              <p className="font-semibold text-amber-950">Ready to confirm · ₹{pendingPreview.total_rupees}</p>
+              <p translate="no" className="font-mono text-[11px] text-amber-900">{pendingPreview.confirmation_id.slice(0, 18)}…</p>
+              {pendingPreview.over_budget ? <p className="flex items-start gap-1 text-amber-900"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />Over your budget of ₹{pendingPreview.budget_rupees}.</p> : null}
               {pendingPreview.requires_high_value_confirmation ? (
-                <label className="flex items-start gap-2 text-red-900">
-                  <input
-                    type="checkbox"
-                    checked={hvChecked}
-                    onChange={(e) => setHvApprovalForId(e.target.checked ? pendingPreview.confirmation_id : null)}
-                    className="mt-0.5"
-                  />
-                  <span>I explicitly approve this high-value order above ₹2,000.</span>
-                </label>
+                <label className="flex items-start gap-2 text-red-900"><input type="checkbox" checked={hvChecked} onChange={(e) => setHvApprovalForId(e.target.checked ? pendingPreview.confirmation_id : null)} className="mt-0.5" /><span>I explicitly approve this high-value order above ₹2,000.</span></label>
               ) : null}
-              <button
-                type="button"
-                disabled={isBusy || (pendingPreview.requires_high_value_confirmation && !hvChecked)}
-                onClick={confirmPendingOrder}
-                className="w-full rounded-lg bg-emerald-700 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-              >
-                Confirm &amp; Place Order
-              </button>
+              <button type="button" disabled={isBusy || (pendingPreview.requires_high_value_confirmation && !hvChecked)} onClick={confirmPendingOrder} className="w-full rounded-lg bg-emerald-700 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Confirm &amp; Place Order</button>
             </div>
           ) : null}
         </div>
-
-        {effectiveOrder ? (
-          <OrderTracker key={effectiveOrder.id} initialOrder={effectiveOrder} onOrderUpdated={setActiveOrder} />
-        ) : null}
+        {effectiveOrder ? <OrderTracker key={effectiveOrder.id} initialOrder={effectiveOrder} onOrderUpdated={setActiveOrder} /> : null}
       </aside>
     </div>
   );

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { AppNav } from '@/components/app-nav';
+import { DemoPersonas } from '@/components/demo-personas';
 import { createSupabaseBrowserClient } from '@/lib/db/supabase-browser';
 import { CANONICAL_ALLERGENS, CITIES, DIETS } from '@/lib/domain/constants';
 
@@ -79,6 +80,8 @@ export default function SignupPage() {
             Your diet, allergens, and budget are enforced in server code on every cart and order action.
           </p>
         </div>
+
+        <DemoPersonas />
 
         <form onSubmit={onSubmit} className="space-y-4 rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
           <div className="grid gap-4 sm:grid-cols-2">

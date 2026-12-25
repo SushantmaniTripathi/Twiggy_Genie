@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { AppNav } from '@/components/app-nav';
+import { DemoPersonas } from '@/components/demo-personas';
 import { createSupabaseBrowserClient } from '@/lib/db/supabase-browser';
 
 export default function LoginPage() {
@@ -92,6 +93,8 @@ export default function LoginPage() {
             {loading ? 'Logging in…' : 'Log in'}
           </button>
         </form>
+
+        <DemoPersonas />
 
         <p className="text-center text-sm text-stone-600">
           New here?{' '}
