@@ -9,7 +9,7 @@ export function getAgentModel() {
   if (!apiKey) {
     throw new Error('Missing GROQ_API_KEY environment variable.');
   }
-  const modelId = process.env.GROQ_MODEL?.trim() || 'llama-3.3-70b-versatile';
+  const modelId = process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b';
   const groq = createGroq({ apiKey });
   return { model: groq(modelId), modelId, provider };
 }

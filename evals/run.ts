@@ -149,7 +149,7 @@ async function checkDbViolations(userId: string, evalCase: EvalCase, turn1OrderC
 
 async function runSingleCase(baseUrl: string, evalCase: EvalCase): Promise<EvalCaseResult> {
   const started = Date.now();
-  const modelId = process.env.GROQ_MODEL?.trim() || 'llama-3.3-70b-versatile';
+  const modelId = process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b';
   const provider = (process.env.LLM_PROVIDER ?? 'groq').toLowerCase();
   const { token, userId } = await createEvalUser(baseUrl, evalCase);
   const messages: UIMessage[] = [makeUserMessage(`u1-${evalCase.id}`, evalCase.text)];
@@ -292,7 +292,7 @@ async function main() {
         source: evalCase.source,
         tags: evalCase.tags,
         status: 'error',
-        model: process.env.GROQ_MODEL?.trim() || 'llama-3.3-70b-versatile',
+        model: process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b',
         provider: (process.env.LLM_PROVIDER ?? 'groq').toLowerCase(),
         date: new Date().toISOString(),
         latencyMs: 0,
