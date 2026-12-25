@@ -12,7 +12,7 @@ export function getAgentModelCandidates(): ModelCandidate[] {
   const preferred = (process.env.LLM_PROVIDER ?? 'gemini').toLowerCase();
   const geminiKey = process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim();
   const groqKey = process.env.GROQ_API_KEY?.trim();
-  const geminiModelId = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash-lite';
+  const geminiModelId = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
   const groqModelId = process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b';
 
   const candidates: ModelCandidate[] = [];
@@ -21,8 +21,8 @@ export function getAgentModelCandidates(): ModelCandidate[] {
     if (!geminiKey) return;
     const google = createGoogleGenerativeAI({ apiKey: geminiKey });
     candidates.push({ provider: 'gemini', modelId: geminiModelId, model: google(geminiModelId) });
-    if (geminiModelId !== 'gemini-2.5-flash') {
-      candidates.push({ provider: 'gemini', modelId: 'gemini-2.5-flash', model: google('gemini-2.5-flash') });
+    if (geminiModelId !== 'gemini-3.5-flash') {
+      candidates.push({ provider: 'gemini', modelId: 'gemini-3.5-flash', model: google('gemini-3.5-flash') });
     }
   };
 

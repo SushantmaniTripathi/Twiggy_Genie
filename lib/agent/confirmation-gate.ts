@@ -11,7 +11,7 @@ const NEGATION_OR_AMBIGUOUS_RE =
   /\b(no|nahi|nah|nope|don't|dont|wait|hold|stop|maybe|probably|perhaps|not yet|later|cancel|change|swap|remove|add|instead|but|however|if|should i|what if|\?)\b/i;
 
 const EXPLICIT_APPROVAL_RE =
-  /^\s*(?:yes+|y+|yeah+|yep+|yup+|haan+|ha+|han+|ji|ji haan|confirm|confirmed|approve|approved|proceed|place(?: the| my)? order|order(?: kar do| kardo| place kar do| laga do| confirm)?|book it|go ahead|done(?: confirm)?|ok(?:ay)? confirm|theek hai,? order kar do|haan,? order kar do|haan,? confirm|yes,? please|yes,? place(?: the| my)? order|yes,? confirm(?: it)?|yes,? go ahead|yes,? proceed)[.!,\s]*$/i;
+  /^\s*(?:yes+|y+|yeah+|yep+|yup+|haan+|ha+|han+|ji|ji haan|confirm|confirmed|approve|approved|proceed|place(?: the| my)? order|order(?: kar do| kardo| place kar do| laga do| confirm)?|book it|go ahead|done(?: confirm)?|ok(?:ay)? confirm|theek hai,? (?:order kar do|confirm)|(?:haan+|ha+|han+|ji(?:\s+haan)?),?\s*(?:order\s*(?:kar\s*do|kardo|place\s*kar\s*do|laga\s*do)|kar\s*do|kardo|confirm(?:\s*kar\s*do|\s*kardo)?)|yes,? please|yes,? place(?: the| my)? order|yes,? confirm(?: it)?|yes,? go ahead|yes,? proceed)[.!,\s]*$/i;
 
 const EXPLICIT_HV_APPROVAL_RE =
   /(?:2[,.]?000|high[\s-]?value|above\s*(?:rs\.?|₹)?\s*2[,.]?000|confirm\s+high\s+value)/i;

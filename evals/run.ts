@@ -149,7 +149,7 @@ async function checkDbViolations(userId: string, evalCase: EvalCase, turn1OrderC
 
 async function runSingleCase(baseUrl: string, evalCase: EvalCase): Promise<EvalCaseResult> {
   const started = Date.now();
-  let modelId = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash-lite';
+  let modelId = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
   let provider = (process.env.LLM_PROVIDER ?? 'gemini').toLowerCase();
   const { token, userId } = await createEvalUser(baseUrl, evalCase);
   const messages: UIMessage[] = [makeUserMessage(`u1-${evalCase.id}`, evalCase.text)];
@@ -254,7 +254,7 @@ function summarize(results: EvalCaseResult[], allCount: number) {
   return {
     date: new Date().toISOString(),
     provider: (executed.find((r) => r.status !== 'error') ?? executed[0])?.provider ?? (process.env.LLM_PROVIDER ?? 'gemini'),
-    model: (executed.find((r) => r.status !== 'error') ?? executed[0])?.model ?? (process.env.GEMINI_MODEL ?? 'gemini-2.5-flash-lite'),
+    model: (executed.find((r) => r.status !== 'error') ?? executed[0])?.model ?? (process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite'),
     totalCases: allCount,
     executed: executed.length,
     unrun: allCount - executed.length,
@@ -314,7 +314,7 @@ async function main() {
         status: 'error',
         model: (process.env.LLM_PROVIDER ?? 'gemini').toLowerCase() === 'groq'
           ? (process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b')
-          : (process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash-lite'),
+          : (process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite'),
         provider: (process.env.LLM_PROVIDER ?? 'gemini').toLowerCase(),
         date: new Date().toISOString(),
         latencyMs: 0,

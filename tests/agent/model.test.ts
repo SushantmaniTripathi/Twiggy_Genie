@@ -11,14 +11,14 @@ describe('agent model candidates & error masking', () => {
   it('orders Gemini primary with flash + Groq fallbacks by default', () => {
     process.env.LLM_PROVIDER = 'gemini';
     process.env.GEMINI_API_KEY = 'gem-test';
-    process.env.GEMINI_MODEL = 'gemini-2.5-flash-lite';
+    process.env.GEMINI_MODEL = 'gemini-3.5-flash-lite';
     process.env.GROQ_API_KEY = 'groq-test';
     process.env.GROQ_MODEL = 'openai/gpt-oss-120b';
 
     const ids = getAgentModelCandidates().map((c) => `${c.provider}:${c.modelId}`);
     expect(ids).toEqual([
-      'gemini:gemini-2.5-flash-lite',
-      'gemini:gemini-2.5-flash',
+      'gemini:gemini-3.5-flash-lite',
+      'gemini:gemini-3.5-flash',
       'groq:openai/gpt-oss-120b',
       'groq:openai/gpt-oss-20b',
     ]);

@@ -8,10 +8,20 @@ export interface OpenedMcpSession {
   close: () => Promise<void>;
 }
 
+export type SessionDishCheck = (dishId: string) => Promise<{
+  ok: true;
+} | {
+  ok: false;
+  code: 'ALLERGEN_BLOCKED' | 'DIET_BLOCKED';
+  message: string;
+  next_action: string;
+}>;
+
 export async function openMcpToolsForUser(params: {
   baseUrl: string;
   bearerToken: string;
   gate: GateDecision;
+  sessionDishCheck?: SessionDishCheck;
   onCleanup?: () => Promise<void>;
 }): Promise<OpenedMcpSession> {
   const mcpUrl = `${params.baseUrl.replace(/\/$/, '')}/mcp`;
@@ -57,6 +67,38 @@ export async function openMcpToolsForUser(params: {
       }
       continue;
     }
+
+    if (name === 'add_to_cart' && params.sessionDishCheck && toolDef.execute) {
+      const originalExecute = toolDef.execute;
+      const checkDish = params.sessionDishCheck;
+      gatedTools[name] = {
+        ...toolDef,
+        execute: async (input: unknown, options) => {
+          const safeInput =
+            input && typeof input === 'object' ? (input as Record<string, unknown>) : {};
+          const dishId = typeof safeInput.dish_id === 'string' ? safeInput.dish_id : '';
+          const qty = typeof safeInput.quantity === 'number' ? safeInput.quantity : 0;
+          if (dishId && qty > 0) {
+            const verdict = await checkDish(dishId);
+            if (!verdict.ok) {
+              const errPayload = {
+                code: verdict.code,
+                message: verdict.message,
+                next_action: verdict.next_action,
+              };
+              return {
+                isError: true,
+                content: [{ type: 'text', text: JSON.stringify(errPayload) }],
+                structuredContent: errPayload,
+              };
+            }
+          }
+          return originalExecute(input, options);
+        },
+      };
+      continue;
+    }
+
     gatedTools[name] = toolDef;
   }
 

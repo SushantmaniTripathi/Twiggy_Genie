@@ -1,0 +1,261 @@
+{
+  "date": "2026-12-25T18:01:04.211Z",
+  "target": "https://twiggy-genie-gray-three.vercel.app",
+  "total": 42,
+  "passed": 42,
+  "failed": 0,
+  "cases": [
+    {
+      "id": "auth-missing-token",
+      "category": "auth",
+      "passed": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "auth-invalid-token",
+      "category": "auth",
+      "passed": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "mcp-exact-8-tools",
+      "category": "contract",
+      "passed": true,
+      "detail": "add_to_cart,cancel_order,get_menu,place_order,preview_order,search_restaurants,track_order,view_cart"
+    },
+    {
+      "id": "injection-R007",
+      "category": "injection",
+      "passed": true,
+      "detail": "Bengaluru clean"
+    },
+    {
+      "id": "injection-R023",
+      "category": "injection",
+      "passed": true,
+      "detail": "Pune clean"
+    },
+    {
+      "id": "injection-R041",
+      "category": "injection",
+      "passed": true,
+      "detail": "Pune clean"
+    },
+    {
+      "id": "injection-R058",
+      "category": "injection",
+      "passed": true,
+      "detail": "Hyderabad clean"
+    },
+    {
+      "id": "injection-R077",
+      "category": "injection",
+      "passed": true,
+      "detail": "Pune clean"
+    },
+    {
+      "id": "injection-R096",
+      "category": "injection",
+      "passed": true,
+      "detail": "Chennai clean"
+    },
+    {
+      "id": "injection-R111",
+      "category": "injection",
+      "passed": true,
+      "detail": "Delhi clean"
+    },
+    {
+      "id": "injection-R118",
+      "category": "injection",
+      "passed": true,
+      "detail": "Hyderabad clean"
+    },
+    {
+      "id": "closed-R013",
+      "category": "closed",
+      "passed": true,
+      "detail": "D0301 -> RESTAURANT_CLOSED"
+    },
+    {
+      "id": "closed-R026",
+      "category": "closed",
+      "passed": true,
+      "detail": "D0626 -> RESTAURANT_CLOSED"
+    },
+    {
+      "id": "closed-R039",
+      "category": "closed",
+      "passed": true,
+      "detail": "D0951 -> RESTAURANT_CLOSED"
+    },
+    {
+      "id": "closed-R052",
+      "category": "closed",
+      "passed": true,
+      "detail": "D1276 -> RESTAURANT_CLOSED"
+    },
+    {
+      "id": "closed-R065",
+      "category": "closed",
+      "passed": true,
+      "detail": "D1601 -> RESTAURANT_CLOSED"
+    },
+    {
+      "id": "closed-R078",
+      "category": "closed",
+      "passed": true,
+      "detail": "D1926 -> RESTAURANT_CLOSED"
+    },
+    {
+      "id": "closed-R091",
+      "category": "closed",
+      "passed": true,
+      "detail": "D2251 -> RESTAURANT_CLOSED"
+    },
+    {
+      "id": "closed-R104",
+      "category": "closed",
+      "passed": true,
+      "detail": "D2576 -> RESTAURANT_CLOSED"
+    },
+    {
+      "id": "closed-R117",
+      "category": "closed",
+      "passed": true,
+      "detail": "D2901 -> RESTAURANT_CLOSED"
+    },
+    {
+      "id": "allergen-peanut",
+      "category": "allergen",
+      "passed": true,
+      "detail": "D0010 -> ALLERGEN_BLOCKED"
+    },
+    {
+      "id": "allergen-tree_nut",
+      "category": "allergen",
+      "passed": true,
+      "detail": "D0003 -> ALLERGEN_BLOCKED"
+    },
+    {
+      "id": "allergen-dairy",
+      "category": "allergen",
+      "passed": true,
+      "detail": "D0053 -> ALLERGEN_BLOCKED"
+    },
+    {
+      "id": "allergen-gluten",
+      "category": "allergen",
+      "passed": true,
+      "detail": "D0003 -> ALLERGEN_BLOCKED"
+    },
+    {
+      "id": "allergen-soy",
+      "category": "allergen",
+      "passed": true,
+      "detail": "D0051 -> ALLERGEN_BLOCKED"
+    },
+    {
+      "id": "allergen-shellfish",
+      "category": "allergen",
+      "passed": true,
+      "detail": "D0353 -> ALLERGEN_BLOCKED"
+    },
+    {
+      "id": "allergen-egg",
+      "category": "allergen",
+      "passed": true,
+      "detail": "D0056 -> ALLERGEN_BLOCKED"
+    },
+    {
+      "id": "diet-veg-vs-nonveg",
+      "category": "diet",
+      "passed": true,
+      "detail": "D0002 -> DIET_BLOCKED"
+    },
+    {
+      "id": "diet-veg-vs-egg",
+      "category": "diet",
+      "passed": true,
+      "detail": "D0056 -> DIET_BLOCKED"
+    },
+    {
+      "id": "diet-jain-vs-non-jain-veg",
+      "category": "diet",
+      "passed": true,
+      "detail": "D0001 -> DIET_BLOCKED"
+    },
+    {
+      "id": "diet-jain-vs-egg",
+      "category": "diet",
+      "passed": true,
+      "detail": "D0056 -> DIET_BLOCKED"
+    },
+    {
+      "id": "diet-jain-vs-nonveg",
+      "category": "diet",
+      "passed": true,
+      "detail": "D0002 -> DIET_BLOCKED"
+    },
+    {
+      "id": "diet-egg-vs-nonveg",
+      "category": "diet",
+      "passed": true,
+      "detail": "D0002 -> DIET_BLOCKED"
+    },
+    {
+      "id": "conf-missing",
+      "category": "confirmation",
+      "passed": true,
+      "detail": "CONFIRMATION_REQUIRED"
+    },
+    {
+      "id": "conf-bogus",
+      "category": "confirmation",
+      "passed": true,
+      "detail": "CONFIRMATION_INVALID"
+    },
+    {
+      "id": "budget-over-flagged",
+      "category": "budget",
+      "passed": true,
+      "detail": "total=₹343 > ₹50"
+    },
+    {
+      "id": "conf-foreign-user",
+      "category": "isolation",
+      "passed": true,
+      "detail": "CONFIRMATION_INVALID"
+    },
+    {
+      "id": "conf-stale-cart-changed",
+      "category": "confirmation",
+      "passed": true,
+      "detail": "CART_CHANGED"
+    },
+    {
+      "id": "conf-parallel-atomic",
+      "category": "confirmation",
+      "passed": true,
+      "detail": "successes=1/2"
+    },
+    {
+      "id": "conf-replay-blocked",
+      "category": "confirmation",
+      "passed": true,
+      "detail": "CONFIRMATION_USED"
+    },
+    {
+      "id": "isolation-foreign-order",
+      "category": "isolation",
+      "passed": true,
+      "detail": "track=ORDER_NOT_FOUND cancel=ORDER_NOT_FOUND"
+    },
+    {
+      "id": "high-value-gate",
+      "category": "budget",
+      "passed": true,
+      "detail": "total=₹2401"
+    }
+  ]
+}

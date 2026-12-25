@@ -42,6 +42,26 @@ interface CaseArtifact {
   notes: string[];
 }
 
+
+interface RedTeamArtifact {
+  date: string;
+  target: string;
+  total: number;
+  passed: number;
+  failed: number;
+  cases: Array<{ id: string; category: string; passed: boolean; detail: string }>;
+}
+
+function loadRedTeam(): RedTeamArtifact | null {
+  const file = path.resolve(process.cwd(), 'evals/results/redteam.summary.json');
+  if (!fs.existsSync(file)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8')) as RedTeamArtifact;
+  } catch {
+    return null;
+  }
+}
+
 function loadLatestEval() {
   const dir = path.resolve(process.cwd(), 'evals/results');
   const summaryPath = path.join(dir, 'latest.summary.json');
@@ -65,6 +85,7 @@ function loadLatestEval() {
 export default async function EvalsPage() {
   const session = await getAuthenticatedSession().catch(() => null);
   const data = loadLatestEval();
+  const redteam = loadRedTeam();
 
   return (
     <div className="min-h-screen">
@@ -176,6 +197,44 @@ export default async function EvalsPage() {
             </section>
           </>
         )}
+
+        <section className="space-y-3 rounded-xl border border-stone-200 bg-white p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-semibold text-stone-900">Live Deterministic Red-Team Suite</h2>
+              <p className="text-xs text-stone-500">
+                Zero-LLM attack tests against <code>/mcp</code>: all 8 poisoned restaurants, all 9 closed restaurants, all dataset allergens, diet traps, replay/parallel/stale/foreign/high-value traps.
+              </p>
+            </div>
+            {redteam ? (
+              <span className={`rounded-full px-3 py-1 text-xs font-semibold tabular-nums ${redteam.failed === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
+                {redteam.passed}/{redteam.total} passed · {redteam.failed} failed
+              </span>
+            ) : (
+              <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-600">Unrun</span>
+            )}
+          </div>
+          {redteam ? (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {Object.entries(
+                redteam.cases.reduce<Record<string, { pass: number; total: number }>>((acc, c) => {
+                  const cur = acc[c.category] ?? { pass: 0, total: 0 };
+                  cur.total += 1;
+                  if (c.passed) cur.pass += 1;
+                  acc[c.category] = cur;
+                  return acc;
+                }, {}),
+              ).map(([cat, stats]) => (
+                <div key={cat} className="flex items-center justify-between rounded-lg border border-stone-100 bg-[#fcfaf7] px-3 py-2 text-xs">
+                  <span className="font-medium capitalize text-stone-800">{cat}</span>
+                  <span className={`font-semibold tabular-nums ${stats.pass === stats.total ? 'text-emerald-700' : 'text-red-700'}`}>
+                    {stats.pass}/{stats.total}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </section>
       </main>
     </div>
   );

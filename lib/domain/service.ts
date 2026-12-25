@@ -832,6 +832,7 @@ export function createDomainService(repo: DomainRepository, options: DomainServi
     trackOrder,
     cancelOrder,
     listOrders,
+    getDishById: (dishId: string) => repo.getDishById(dishId),
     listActivePreviews,
     createMcpToken,
     listMcpTokens,
