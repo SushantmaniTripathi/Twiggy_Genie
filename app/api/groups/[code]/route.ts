@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/db/supabase-admin';
 import { getGroupOrderView } from '@/lib/domain/groups';
+import { getDishImagePath } from '@/lib/domain/dish-images';
 import { sanitizeName } from '@/lib/domain/sanitize';
 import { jsonError } from '@/lib/http/errors';
 
@@ -22,6 +23,7 @@ export async function GET(
       allergens: string[] | null;
       spice_level: number;
       price_rupees: number;
+      image_url: string;
     }> = [];
     if (view.restaurant) {
       const admin = getSupabaseAdmin();
@@ -39,6 +41,7 @@ export async function GET(
         allergens: Array.isArray(d.allergens) ? d.allergens.map(String) : null,
         spice_level: Number(d.spice_level),
         price_rupees: Number((Number(d.price_paise) / 100).toFixed(2)),
+        image_url: getDishImagePath(String(d.name)),
       }));
     }
     return NextResponse.json({ group: view, menu });

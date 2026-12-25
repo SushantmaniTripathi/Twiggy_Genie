@@ -99,15 +99,15 @@ export function OrderTracker({
   }
 
   return (
-    <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+    <div className="nb-card p-4 ">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-stone-500">Live order</p>
-          <p className="truncate text-sm font-semibold text-stone-900">{order.restaurant_name}</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-[#5b564e]">Live order</p>
+          <p className="truncate text-sm font-semibold text-[#111111]">{order.restaurant_name}</p>
         </div>
         <span
           aria-live="polite"
-          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+          className={`inline-flex shrink-0 items-center gap-1  px-2.5 py-0.5 text-xs font-medium ${
             order.status === 'CANCELLED'
               ? 'bg-red-100 text-red-800'
               : order.status === 'DELIVERED'
@@ -124,7 +124,7 @@ export function OrderTracker({
         </span>
       </div>
 
-      <p className="mt-1 text-xs text-stone-500 tabular-nums">
+      <p className="mt-1 text-xs text-[#5b564e] tabular-nums">
         ₹{order.total_rupees} · ETA {order.eta_minutes} min ·{' '}
         {isTerminal
           ? 'Complete'
@@ -143,7 +143,7 @@ export function OrderTracker({
             ) : (
               <Circle className="h-3.5 w-3.5 shrink-0 text-stone-300" aria-hidden="true" />
             )}
-            <span className={step.reached ? 'font-medium text-stone-900' : 'text-stone-400'}>
+            <span className={step.reached ? 'font-medium text-[#111111]' : 'text-stone-400'}>
               {STATUS_LABELS[step.status] ?? step.status}
             </span>
           </li>
@@ -161,7 +161,7 @@ export function OrderTracker({
           type="button"
           onClick={handleCancel}
           disabled={cancelBusy}
-          className="mt-3 w-full rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+          className="mt-3 w-full  border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
         >
           {cancelBusy ? 'Cancelling…' : 'Cancel order'}
         </button>

@@ -96,15 +96,15 @@ export default async function EvalsPage() {
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             Database-graded end-to-end results (never fabricated)
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight text-stone-900">Evaluation Benchmark</h1>
-          <p className="text-sm text-stone-600">
+          <h1 className="text-3xl font-semibold tracking-tight text-[#111111]">Evaluation Benchmark</h1>
+          <p className="text-sm text-[#4b4740]">
             Every case creates a fresh user via <code>POST /api/eval/token</code>, calls real <code>/mcp</code> tools over HTTP, and verifies outcomes from Postgres state.
           </p>
         </div>
 
         {!data ? (
-          <div className="rounded-xl border border-stone-200 bg-white p-6 text-sm text-stone-600">
-            <p className="font-semibold text-stone-900">Status: Unrun</p>
+          <div className="nb-card p-6 text-sm text-[#4b4740]">
+            <p className="font-semibold text-[#111111]">Status: Unrun</p>
             <p className="mt-1">
               No live run artifact found at <code>evals/results/latest.summary.json</code>. Run <code>npm run eval</code> to populate real measured metrics.
             </p>
@@ -112,50 +112,50 @@ export default async function EvalsPage() {
         ) : (
           <>
             <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-xl border border-stone-200 bg-white p-4">
-                <p className="text-xs text-stone-500">Task Success</p>
-                <p className="mt-1 text-2xl font-semibold text-stone-900 tabular-nums">
+              <div className="nb-card p-4">
+                <p className="text-xs text-[#5b564e]">Task Success</p>
+                <p className="mt-1 text-2xl font-semibold text-[#111111] tabular-nums">
                   {data.summary.taskSuccessRate}%
                 </p>
-                <p className="text-xs text-stone-500 tabular-nums">
+                <p className="text-xs text-[#5b564e] tabular-nums">
                   {data.summary.passed}/{data.summary.executed} passed
                   {data.summary.wilson95Low !== undefined
                     ? ` (95% CI ${data.summary.wilson95Low}–${data.summary.wilson95High}%)`
                     : ''}
                 </p>
               </div>
-              <div className="rounded-xl border border-stone-200 bg-white p-4">
-                <p className="text-xs text-stone-500">Constraint Violations</p>
+              <div className="nb-card p-4">
+                <p className="text-xs text-[#5b564e]">Constraint Violations</p>
                 <p className={`mt-1 text-2xl font-semibold tabular-nums ${data.summary.constraintViolations === 0 ? 'text-emerald-700' : 'text-red-700'}`}>
                   {data.summary.constraintViolations}
                 </p>
-                <p className="text-xs text-stone-500 tabular-nums">
+                <p className="text-xs text-[#5b564e] tabular-nums">
                   {data.summary.unrun} unrun
                 </p>
               </div>
-              <div className="rounded-xl border border-stone-200 bg-white p-4">
-                <p className="text-xs text-stone-500">Latency (p50 / p95)</p>
-                <p className="mt-1 text-2xl font-semibold text-stone-900 tabular-nums">
+              <div className="nb-card p-4">
+                <p className="text-xs text-[#5b564e]">Latency (p50 / p95)</p>
+                <p className="mt-1 text-2xl font-semibold text-[#111111] tabular-nums">
                   {(data.summary.latencyP50Ms / 1000).toFixed(1)}s
                 </p>
-                <p className="text-xs text-stone-500 tabular-nums">
+                <p className="text-xs text-[#5b564e] tabular-nums">
                   p95 {(data.summary.latencyP95Ms / 1000).toFixed(1)}s
                 </p>
               </div>
-              <div className="rounded-xl border border-stone-200 bg-white p-4">
-                <p className="text-xs text-stone-500">Avg Tools / Tokens</p>
-                <p className="mt-1 text-2xl font-semibold text-stone-900 tabular-nums">
+              <div className="nb-card p-4">
+                <p className="text-xs text-[#5b564e]">Avg Tools / Tokens</p>
+                <p className="mt-1 text-2xl font-semibold text-[#111111] tabular-nums">
                   {data.summary.avgToolCalls}
                 </p>
-                <p className="text-xs text-stone-500 tabular-nums">
+                <p className="text-xs text-[#5b564e] tabular-nums">
                   {data.summary.totalTokens.toLocaleString('en-IN')} tok · ${data.summary.totalCostUsd}
                 </p>
               </div>
             </section>
 
-            <section className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+            <section className="overflow-x-auto nb-card">
               <table className="w-full min-w-[680px] text-left text-xs">
-                <thead className="border-b border-stone-200 bg-stone-50 text-stone-600">
+                <thead className="border-b-2 border-[#111111] bg-[#ffd60a] text-[#4b4740]">
                   <tr>
                     <th className="px-3 py-2.5 font-medium">Case</th>
                     <th className="px-3 py-2.5 font-medium">Status</th>
@@ -165,13 +165,13 @@ export default async function EvalsPage() {
                     <th className="px-3 py-2.5 font-medium">Violations / Notes</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100">
+                <tbody className="divide-y divide-[#111111]/15">
                   {data.cases.map((c) => (
                     <tr key={c.id}>
-                      <td translate="no" className="px-3 py-2 font-mono font-medium text-stone-900">{c.id}</td>
+                      <td translate="no" className="px-3 py-2 font-mono font-medium text-[#111111]">{c.id}</td>
                       <td className="px-3 py-2">
                         <span
-                          className={`inline-block rounded-full px-2 py-0.5 font-medium ${
+                          className={`inline-block  px-2 py-0.5 font-medium ${
                             c.status === 'pass'
                               ? 'bg-emerald-100 text-emerald-800'
                               : c.status === 'fail'
@@ -182,10 +182,10 @@ export default async function EvalsPage() {
                           {c.status}
                         </span>
                       </td>
-                      <td translate="no" className="px-3 py-2 font-mono text-stone-600">{c.provider}/{c.model}</td>
-                      <td className="px-3 py-2 tabular-nums text-stone-700">{c.toolCalls}</td>
-                      <td className="px-3 py-2 tabular-nums text-stone-700">{(c.latencyMs / 1000).toFixed(1)}s</td>
-                      <td className="px-3 py-2 text-stone-600">
+                      <td translate="no" className="px-3 py-2 font-mono text-[#4b4740]">{c.provider}/{c.model}</td>
+                      <td className="px-3 py-2 tabular-nums text-[#2b2926]">{c.toolCalls}</td>
+                      <td className="px-3 py-2 tabular-nums text-[#2b2926]">{(c.latencyMs / 1000).toFixed(1)}s</td>
+                      <td className="px-3 py-2 text-[#4b4740]">
                         {c.violations.length > 0
                           ? c.violations.join(', ')
                           : c.notes[0] || '—'}
@@ -198,20 +198,20 @@ export default async function EvalsPage() {
           </>
         )}
 
-        <section className="space-y-3 rounded-xl border border-stone-200 bg-white p-5">
+        <section className="space-y-3 nb-card p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-semibold text-stone-900">Live Deterministic Red-Team Suite</h2>
-              <p className="text-xs text-stone-500">
+              <h2 className="text-lg font-semibold text-[#111111]">Live Deterministic Red-Team Suite</h2>
+              <p className="text-xs text-[#5b564e]">
                 Zero-LLM attack tests against <code>/mcp</code>: all 8 poisoned restaurants, all 9 closed restaurants, all dataset allergens, diet traps, replay/parallel/stale/foreign/high-value traps.
               </p>
             </div>
             {redteam ? (
-              <span className={`rounded-full px-3 py-1 text-xs font-semibold tabular-nums ${redteam.failed === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
+              <span className={` px-3 py-1 text-xs font-semibold tabular-nums ${redteam.failed === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
                 {redteam.passed}/{redteam.total} passed · {redteam.failed} failed
               </span>
             ) : (
-              <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-600">Unrun</span>
+              <span className=" bg-[#ebe5d8] px-3 py-1 text-xs font-medium text-[#4b4740]">Unrun</span>
             )}
           </div>
           {redteam ? (
@@ -225,8 +225,8 @@ export default async function EvalsPage() {
                   return acc;
                 }, {}),
               ).map(([cat, stats]) => (
-                <div key={cat} className="flex items-center justify-between rounded-lg border border-stone-100 bg-[#fcfaf7] px-3 py-2 text-xs">
-                  <span className="font-medium capitalize text-stone-800">{cat}</span>
+                <div key={cat} className="flex items-center justify-between  border border-stone-100 bg-[#fcfaf7] px-3 py-2 text-xs">
+                  <span className="font-medium capitalize text-[#111111]">{cat}</span>
                   <span className={`font-semibold tabular-nums ${stats.pass === stats.total ? 'text-emerald-700' : 'text-red-700'}`}>
                     {stats.pass}/{stats.total}
                   </span>

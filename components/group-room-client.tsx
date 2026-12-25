@@ -1,9 +1,11 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Check, Copy, Plus, ShieldAlert, Trash2, Users } from 'lucide-react';
 import { CANONICAL_ALLERGENS, DIETS, type Diet } from '@/lib/domain/constants';
+import { getDishImagePath } from '@/lib/domain/dish-images';
 import type { GroupOrderView } from '@/lib/domain/groups';
 
 interface DishOption {
@@ -14,6 +16,7 @@ interface DishOption {
   allergens: string[] | null;
   spice_level: number;
   price_rupees: number;
+  image_url?: string;
 }
 
 interface PreviewInfo {
@@ -209,12 +212,12 @@ export function GroupRoomClient({
     }
   }
 
-  if (loading) return <p className="py-16 text-center text-sm text-stone-500">Loading group order…</p>;
+  if (loading) return <p className="py-16 text-center text-sm font-bold text-[#4b4740]">Loading group order…</p>;
   if (error || !group) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <p className="text-sm text-red-700">{error ?? 'Group order not found.'}</p>
-        <Link href="/group" className="mt-4 inline-block text-sm font-medium text-orange-700 underline">
+        <p className="nb-card bg-[#ff6b6b] p-4 text-sm font-bold text-[#111111]">{error ?? 'Group order not found.'}</p>
+        <Link href="/group" className="nb-btn mt-4 inline-block bg-white px-4 py-2 text-sm font-bold text-[#111111]">
           Back to Group Orders
         </Link>
       </div>
@@ -224,17 +227,17 @@ export function GroupRoomClient({
   const isHost = currentUserId !== null && currentUserId === group.host_user_id;
 
   return (
-    <main className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_360px]">
+    <main className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_380px]">
       <section className="space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+        <div className="nb-card flex flex-wrap items-start justify-between gap-3 p-5">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-medium text-orange-700">
+            <p className="nb-chip inline-flex items-center gap-1.5 bg-[#ffd60a] px-2 py-0.5 font-mono text-[11px]">
               <Users className="h-3.5 w-3.5" aria-hidden="true" />
               Group Order · {group.status}
             </p>
-            <h1 className="mt-1 text-2xl font-semibold text-stone-900">{group.title}</h1>
+            <h1 className="mt-2 text-2xl font-bold text-[#111111]">{group.title}</h1>
             {group.restaurant ? (
-              <p className="text-sm text-stone-600">
+              <p className="text-sm font-medium text-[#4b4740]">
                 {group.restaurant.name} · {group.restaurant.cuisine} ({group.restaurant.city})
               </p>
             ) : null}
@@ -243,15 +246,15 @@ export function GroupRoomClient({
             <button
               type="button"
               onClick={copyShareLink}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+              className="nb-btn inline-flex min-h-[38px] items-center gap-1.5 bg-white px-3 py-1.5 text-xs font-bold text-[#111111]"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+              {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
               {copied ? 'Link Copied' : 'Copy Share Link'}
             </button>
             <button
               type="button"
               onClick={refresh}
-              className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+              className="nb-btn min-h-[38px] bg-[#ffd60a] px-3 py-1.5 text-xs font-bold text-[#111111]"
             >
               Refresh
             </button>
@@ -259,31 +262,31 @@ export function GroupRoomClient({
         </div>
 
         {group.status === 'ORDERED' ? (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-            <p className="font-semibold">Group order placed!</p>
-            <p className="mt-1 text-xs">
+          <div className="nb-card bg-[#6ee7b7] p-4 text-sm text-[#111111]" style={{ backgroundColor: '#6ee7b7' }}>
+            <p className="font-bold">Group order placed!</p>
+            <p className="mt-1 font-mono text-xs font-semibold tabular-nums">
               Total ₹{group.total_rupees} across {group.members.length} participant(s). Host can track live status on{' '}
-              <Link href="/genie" className="font-medium underline">Genie</Link>.
+              <Link href="/genie" className="underline">Genie</Link>.
             </p>
           </div>
         ) : null}
 
         {actionErr ? (
-          <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">
+          <div role="alert" className="nb-card flex items-start gap-2 bg-[#ff6b6b] px-4 py-3 text-xs font-bold text-[#111111]" style={{ backgroundColor: '#ff6b6b' }}>
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{actionErr}</span>
           </div>
         ) : null}
 
         {group.status === 'OPEN' && !memberToken ? (
-          <form onSubmit={onJoin} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-            <h2 className="text-base font-semibold text-stone-900">Join this group order</h2>
-            <p className="text-xs text-stone-600">
+          <form onSubmit={onJoin} className="nb-card space-y-4 p-5">
+            <h2 className="text-base font-bold text-[#111111]">Join this group order</h2>
+            <p className="text-xs text-[#4b4740]">
               Your diet &amp; allergens are checked in code every time you add a dish.
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="mem-name" className="block text-xs font-medium text-stone-800">Your Name</label>
+                <label htmlFor="mem-name" className="block text-xs font-bold text-[#111111]">Your Name</label>
                 <input
                   id="mem-name"
                   name="displayName"
@@ -291,25 +294,23 @@ export function GroupRoomClient({
                   maxLength={40}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+                  className="nb-input mt-1 w-full px-3 py-2 text-sm"
                 />
               </div>
               <div>
-                <label htmlFor="mem-diet" className="block text-xs font-medium text-stone-800">Diet</label>
+                <label htmlFor="mem-diet" className="block text-xs font-bold text-[#111111]">Diet</label>
                 <select
                   id="mem-diet"
                   value={diet}
                   onChange={(e) => setDiet(e.target.value as Diet)}
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+                  className="nb-input mt-1 w-full px-3 py-2 text-sm"
                 >
-                  {DIETS.map((d) => (
-                    <option key={d} value={d}>{d}</option>
-                  ))}
+                  {DIETS.map((d) => <option key={d} value={d}>{d}</option>)}
                 </select>
               </div>
             </div>
             <fieldset>
-              <legend className="text-xs font-medium text-stone-800">Allergens to block</legend>
+              <legend className="text-xs font-bold text-[#111111]">Allergens to block</legend>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {CANONICAL_ALLERGENS.map((a) => {
                   const active = allergens.includes(a);
@@ -319,8 +320,8 @@ export function GroupRoomClient({
                       type="button"
                       aria-pressed={active}
                       onClick={() => toggleAllergen(a)}
-                      className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
-                        active ? 'border-red-600 bg-red-600 text-white' : 'border-stone-300 bg-stone-50 text-stone-700'
+                      className={`nb-chip px-2.5 py-1 text-xs ${
+                        active ? 'bg-[#ff6b6b] text-[#111111]' : 'bg-white text-[#111111] hover:bg-[#ffd60a]'
                       }`}
                     >
                       {a.replace('_', ' ')}
@@ -332,7 +333,7 @@ export function GroupRoomClient({
             <button
               type="submit"
               disabled={joining || !displayName.trim()}
-              className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-700 disabled:opacity-60"
+              className="nb-btn bg-[#ff5c2b] px-4 py-2 text-sm font-bold text-[#111111]"
             >
               {joining ? 'Joining…' : 'Join & Pick Dishes'}
             </button>
@@ -340,24 +341,33 @@ export function GroupRoomClient({
         ) : null}
 
         {group.status === 'OPEN' ? (
-          <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-            <h2 className="text-base font-semibold text-stone-900">Menu</h2>
-            <ul className="mt-3 divide-y divide-stone-100">
+          <div className="nb-card p-5">
+            <h2 className="text-base font-bold text-[#111111]">Menu</h2>
+            <ul className="mt-3 divide-y-2 divide-[#111111]/15">
               {menu.map((dish) => (
-                <li key={dish.id} className="flex items-center justify-between gap-3 py-2.5 text-xs">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-stone-900">{dish.name}</p>
-                    <p className="text-stone-500 tabular-nums">
-                      ₹{dish.price_rupees} · {dish.veg_type}
-                      {dish.jain_friendly ? ' · Jain' : ''} · Spice {dish.spice_level}/5
-                      {dish.allergens?.length ? ` · ${dish.allergens.join(', ')}` : ''}
-                    </p>
+                <li key={dish.id} className="flex items-center justify-between gap-3 py-3 text-xs">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Image
+                      src={dish.image_url ?? getDishImagePath(dish.name)}
+                      alt={dish.name}
+                      width={64}
+                      height={48}
+                      className="h-12 w-16 shrink-0 border-2 border-[#111111] object-cover"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-[#111111]">{dish.name}</p>
+                      <p className="font-mono text-[11px] font-medium tabular-nums text-[#4b4740]">
+                        ₹{dish.price_rupees} · {dish.veg_type}
+                        {dish.jain_friendly ? ' · Jain' : ''} · Spice {dish.spice_level}/5
+                        {dish.allergens?.length ? ` · ${dish.allergens.join(', ')}` : ''}
+                      </p>
+                    </div>
                   </div>
                   <button
                     type="button"
                     disabled={itemBusy || !memberToken}
                     onClick={() => updateDish(dish.id, 1)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-stone-300 px-2.5 py-1.5 font-medium text-stone-800 hover:border-orange-400 hover:bg-orange-50 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+                    className="nb-btn inline-flex min-h-[36px] shrink-0 items-center gap-1 bg-[#ffd60a] px-3 py-1.5 font-bold text-[#111111]"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     Add
@@ -370,37 +380,46 @@ export function GroupRoomClient({
       </section>
 
       <aside className="space-y-4">
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-semibold text-stone-900">Per-Person Split</h2>
+        <div className="nb-card p-5">
+          <h2 className="text-sm font-bold uppercase tracking-wide text-[#111111]">Per-Person Split</h2>
           <div className="mt-3 space-y-3">
             {group.members.map((m) => (
-              <div key={m.id} className="rounded-xl border border-stone-100 bg-[#fcfaf7] p-3 text-xs">
+              <div key={m.id} className="border-2 border-[#111111] bg-[#f6f1e7] p-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-stone-900">
+                  <span className="font-bold text-[#111111]">
                     {m.display_name} {m.is_host ? '(Host)' : ''}
                   </span>
-                  <span className="font-semibold text-stone-900 tabular-nums">₹{m.subtotal_rupees}</span>
+                  <span className="font-mono font-bold tabular-nums text-[#111111]">₹{m.subtotal_rupees}</span>
                 </div>
-                <p className="text-[11px] text-stone-500">
+                <p className="font-mono text-[11px] text-[#4b4740]">
                   {m.diet}{m.allergens.length ? ` · no ${m.allergens.join(', ')}` : ''}
                 </p>
                 {m.items.length > 0 ? (
-                  <ul className="mt-2 space-y-1">
+                  <ul className="mt-2 space-y-1.5">
                     {m.items.map((item) => (
                       <li key={item.dish_id} className="flex items-center justify-between gap-2">
-                        <span className="truncate text-stone-700">
-                          {item.quantity}× {item.name}
+                        <span className="flex min-w-0 items-center gap-2">
+                          <Image
+                            src={getDishImagePath(item.name)}
+                            alt={item.name}
+                            width={32}
+                            height={24}
+                            className="h-6 w-8 shrink-0 border border-[#111111] object-cover"
+                          />
+                          <span className="truncate font-medium text-[#111111]">
+                            {item.quantity}× {item.name}
+                          </span>
                         </span>
-                        <span className="flex shrink-0 items-center gap-1.5 tabular-nums text-stone-600">
+                        <span className="flex shrink-0 items-center gap-1.5 font-mono tabular-nums text-[#111111]">
                           ₹{item.line_total_rupees}
                           {group.status === 'OPEN' && memberToken && memberId === m.id ? (
                             <button
                               type="button"
                               aria-label={`Remove ${item.name}`}
                               onClick={() => updateDish(item.dish_id, 0)}
-                              className="text-stone-400 hover:text-red-600"
+                              className="text-[#111111] hover:text-[#d93600]"
                             >
-                              <Trash2 className="h-3 w-3" aria-hidden="true" />
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
                           ) : null}
                         </span>
@@ -408,17 +427,17 @@ export function GroupRoomClient({
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-1.5 text-[11px] text-stone-400">No items added yet.</p>
+                  <p className="mt-1.5 text-[11px] text-[#5b564e]">No items added yet.</p>
                 )}
               </div>
             ))}
           </div>
 
-          <div className="mt-4 space-y-1 border-t border-stone-200 pt-3 text-xs text-stone-600 tabular-nums">
+          <div className="mt-4 space-y-1 border-t-2 border-[#111111] pt-3 font-mono text-xs text-[#4b4740] tabular-nums">
             <div className="flex justify-between"><span>Subtotal</span><span>₹{group.total_rupees}</span></div>
             <div className="flex justify-between"><span>Packaging &amp; Delivery (demo)</span><span>₹0</span></div>
             <div className="flex justify-between"><span>GST (demo)</span><span>₹0</span></div>
-            <div className="flex justify-between pt-1 text-sm font-semibold text-stone-900">
+            <div className="flex justify-between pt-1 text-sm font-bold text-[#111111]">
               <span>Grand Total</span><span>₹{group.total_rupees}</span>
             </div>
           </div>
@@ -430,20 +449,20 @@ export function GroupRoomClient({
                   type="button"
                   disabled={placing || group.total_paise === 0}
                   onClick={handlePreview}
-                  className="w-full rounded-xl bg-stone-900 px-3 py-2 text-xs font-medium text-white hover:bg-stone-800 disabled:opacity-50"
+                  className="nb-btn w-full bg-[#111111] px-3 py-2.5 text-xs font-bold text-[#ffd60a]"
                 >
                   {placing ? 'Checking guardrails…' : 'Host: Preview & Check All'}
                 </button>
               ) : (
-                <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs">
-                  <p className="font-semibold text-amber-950">Ready · ₹{preview.total_rupees}</p>
+                <div className="space-y-2 border-2 border-[#111111] bg-[#ffd60a] p-3 text-xs">
+                  <p className="font-mono font-bold text-[#111111]">Ready · ₹{preview.total_rupees}</p>
                   {preview.requires_high_value_confirmation ? (
-                    <label className="flex items-start gap-2 text-red-900">
+                    <label className="flex items-start gap-2 font-bold text-[#111111]">
                       <input
                         type="checkbox"
                         checked={hvChecked}
                         onChange={(e) => setHvChecked(e.target.checked)}
-                        className="mt-0.5"
+                        className="mt-0.5 accent-[#111111]"
                       />
                       <span>I confirm this high-value group order above ₹2,000.</span>
                     </label>
@@ -452,7 +471,7 @@ export function GroupRoomClient({
                     type="button"
                     disabled={placing || (preview.requires_high_value_confirmation && !hvChecked)}
                     onClick={handlePlace}
-                    className="w-full rounded-lg bg-emerald-700 px-3 py-2 font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+                    className="nb-btn w-full bg-[#6ee7b7] px-3 py-2 font-bold text-[#111111]"
                   >
                     {placing ? 'Placing…' : 'Confirm & Place Group Order'}
                   </button>

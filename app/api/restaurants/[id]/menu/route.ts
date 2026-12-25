@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { resolveRequestUserId } from '@/lib/auth/resolve-request-user';
 import { getDomainService } from '@/lib/domain';
+import { getDishImagePath } from '@/lib/domain/dish-images';
 import { jsonError, unauthorizedResponse } from '@/lib/http/errors';
 
 export const runtime = 'nodejs';
@@ -27,7 +28,7 @@ export async function GET(
       page: sp.get('page') ? Number(sp.get('page')) : undefined,
       pageSize: sp.get('pageSize') ? Number(sp.get('pageSize')) : undefined,
     });
-    return NextResponse.json(result);
+    return NextResponse.json({ ...result, dishes: result.dishes.map((d) => ({ ...d, image_url: getDishImagePath(d.name) })) });
   } catch (error) {
     return jsonError(error);
   }

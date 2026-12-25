@@ -39,15 +39,15 @@ export default function LoginPage() {
       <AppNav />
       <main className="mx-auto flex max-w-md flex-col gap-6 px-4 py-14">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Log in to Twiggy Genie</h1>
-          <p className="mt-1 text-sm text-stone-600">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">Log in to Twiggy Genie</h1>
+          <p className="mt-1 text-sm text-[#4b4740]">
             Access your saved diet, allergen guardrails, live cart, and MCP tokens.
           </p>
         </div>
 
-        <form onSubmit={onSubmit} className="space-y-4 rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
+        <form onSubmit={onSubmit} className="space-y-4 nb-card p-6 ">
           <div>
-            <label htmlFor="login-email" className="block text-sm font-medium text-stone-800">
+            <label htmlFor="login-email" className="block text-sm font-medium text-[#111111]">
               Email
             </label>
             <input
@@ -59,12 +59,12 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+              className="mt-1 w-full nb-input px-3 py-2 text-sm text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
             />
           </div>
 
           <div>
-            <label htmlFor="login-password" className="block text-sm font-medium text-stone-800">
+            <label htmlFor="login-password" className="block text-sm font-medium text-[#111111]">
               Password
             </label>
             <input
@@ -75,12 +75,12 @@ export default function LoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+              className="mt-1 w-full nb-input px-3 py-2 text-sm text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
             />
           </div>
 
           {error ? (
-            <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p role="alert" className="border-2 border-[#111111] bg-[#ff6b6b]/25 px-3 py-2 text-sm text-red-700">
               {error}
             </p>
           ) : null}
@@ -88,7 +88,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-orange-700 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+            className="w-full  nb-btn bg-[#ff5c2b] px-4 py-2.5 text-sm font-bold text-[#111111] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
           >
             {loading ? 'Logging in…' : 'Log in'}
           </button>
@@ -96,9 +96,9 @@ export default function LoginPage() {
 
         <DemoPersonas />
 
-        <p className="text-center text-sm text-stone-600">
+        <p className="text-center text-sm text-[#4b4740]">
           New here?{' '}
-          <Link href="/signup" className="font-medium text-orange-700 underline underline-offset-2">
+          <Link href="/signup" className="font-medium text-[#d93600] underline underline-offset-2">
             Create an account
           </Link>
         </p>

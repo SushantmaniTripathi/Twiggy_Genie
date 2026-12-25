@@ -28,7 +28,9 @@ import {
   Wrench,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import Image from 'next/image';
 import type { WeatherContext } from '@/lib/agent/weather';
+import { getDishImagePath } from '@/lib/domain/dish-images';
 import type {
   CartSummary,
   OrderSummary,
@@ -337,22 +339,22 @@ export function GenieClient({
     : null;
 
   return (
-    <div className="mx-auto grid min-h-[calc(100vh-3.5rem)] max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_360px]">
-      <section className="flex min-h-[70vh] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-3">
+    <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_380px]">
+      <section className="nb-card flex min-h-[72vh] flex-col overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#111111] bg-[#ffd60a] px-4 py-3">
           <div>
-            <h1 className="text-base font-semibold text-stone-900">Genie Assistant</h1>
-            <p className="text-xs text-stone-500">
+            <h1 className="text-base font-semibold text-[#111111]">Genie Assistant</h1>
+            <p className="text-xs text-[#4b4740]">
               {profile.city} · {profile.diet}{profile.allergens.length > 0 ? ` · no ${profile.allergens.join(', ')}` : ''}{profile.default_budget_paise ? ` · budget ₹${Math.round(profile.default_budget_paise / 100)}` : ''}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
+            <span className="inline-flex items-center gap-1 nb-chip bg-[#6ee7b7] px-2.5 py-0.5 font-mono text-[10px] text-[#111111]">
               <ShieldCheck className="h-3 w-3" aria-hidden="true" />
               Diet · Allergens · Injection Guard
             </span>
             {weather ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-900">
+              <span className="inline-flex items-center gap-1 nb-chip bg-white px-2.5 py-0.5 font-mono text-[10px] text-[#111111]">
                 <CloudRain className="h-3 w-3" aria-hidden="true" />
                 {weather.temperatureC}°C · {weather.condition} · {weather.mealSlot}
               </span>
@@ -364,19 +366,19 @@ export function GenieClient({
           {messages.length === 0 ? (
             <div className="flex h-full flex-col items-start justify-center gap-4 py-8">
               <div>
-                <p className="text-lg font-semibold text-stone-900">What are you craving today?</p>
-                <p className="mt-1 text-sm text-stone-600">Type or tap the mic in English or Hinglish. Genie checks diet, allergens, budget, and preview confirmation before ordering.</p>
-                {weather ? <p className="mt-2 rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-600">Suggestion: {weather.suggestionHint}</p> : null}
+                <p className="text-lg font-semibold text-[#111111]">What are you craving today?</p>
+                <p className="mt-1 text-sm text-[#4b4740]">Type or tap the mic in English or Hinglish. Genie checks diet, allergens, budget, and preview confirmation before ordering.</p>
+                {weather ? <p className="mt-2 rounded-lg bg-stone-50 px-3 py-2 text-xs text-[#4b4740]">Suggestion: {weather.suggestionHint}</p> : null}
               </div>
               {usual && usual.all_safe ? (
-                <button type="button" disabled={usualBusy} onClick={reorderUsual} className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <button type="button" disabled={usualBusy} onClick={reorderUsual} className="inline-flex items-center gap-1.5 nb-btn bg-[#6ee7b7] px-3.5 py-2 text-xs font-bold text-[#111111]">
+                  <Image src={getDishImagePath(usual.items[0]?.name ?? "Masala Dosa")} alt={usual.items[0]?.name ?? "Usual"} width={28} height={22} className="h-5 w-7 border border-[#111111] object-cover" /><RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   {usualBusy ? 'Adding usual…' : `Your usual: ${usual.restaurant_name} · ₹${usual.total_rupees}`}
                 </button>
               ) : null}
               <div className="flex flex-wrap gap-2">
                 {STARTER_PROMPTS.map((prompt) => (
-                  <button key={prompt} type="button" onClick={() => submitText(prompt)} className="rounded-full border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-orange-400 hover:bg-orange-50 hover:text-orange-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600">
+                  <button key={prompt} type="button" onClick={() => submitText(prompt)} className="nb-btn bg-[#f6f1e7] px-3 py-1.5 text-xs font-bold text-[#111111] hover:bg-[#ffd60a]">
                     {prompt}
                   </button>
                 ))}
@@ -385,7 +387,7 @@ export function GenieClient({
           ) : (
             messages.map((msg) => (
               <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[88%] space-y-2 rounded-2xl px-4 py-2.5 text-sm ${msg.role === 'user' ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-900'}`}>
+                <div className={`max-w-[90%] space-y-2 px-4 py-2.5 text-sm ${msg.role === 'user' ? 'border-2 border-[#111111] bg-[#111111] text-[#f6f1e7] shadow-[3px_3px_0_#ff5c2b]' : 'border-2 border-[#111111] bg-[#f6f1e7] text-[#111111] shadow-[3px_3px_0_#111111]'}`}>
                   {msg.parts.map((part, idx) => {
                     if (isTextUIPart(part)) return <FormattedMessageText key={idx} text={part.text} isUser={msg.role === 'user'} />;
                     if (isToolUIPart(part)) {
@@ -397,7 +399,7 @@ export function GenieClient({
                       const toolFlaggedErr = isErr || (outputRaw as { isError?: boolean } | null)?.isError === true || typeof payload?.code === 'string';
                       const summary = isDone ? summarizeResult(outputRaw, toolFlaggedErr) : isErr ? { text: part.errorText || 'Tool failed', blockedCode: null } : { text: 'Running…', blockedCode: null };
                       return (
-                        <div key={part.toolCallId} className={`rounded-lg border px-2.5 py-1.5 text-xs ${toolFlaggedErr ? 'border-red-200 bg-red-50 text-red-900' : isDone ? 'border-stone-200 bg-white text-stone-700' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
+                        <div key={part.toolCallId} className={`px-2.5 py-1.5 text-xs ${toolFlaggedErr ? 'border-2 border-[#111111] bg-[#ff6b6b] text-[#111111]' : isDone ? 'border-2 border-[#111111] bg-white text-[#111111]' : 'border-2 border-[#111111] bg-[#ffd60a] text-[#111111]'}`}>
                           <div className="flex items-center justify-between gap-2">
                             <span translate="no" className="inline-flex items-center gap-1 font-mono font-medium">
                               {toolFlaggedErr ? <ShieldAlert className="h-3.5 w-3.5 text-red-600" aria-hidden="true" /> : isDone ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" /> : <Wrench className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />}
@@ -405,8 +407,24 @@ export function GenieClient({
                             </span>
                             <span className="rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide">{toolFlaggedErr ? summary.blockedCode ?? 'error' : isDone ? 'done' : 'running'}</span>
                           </div>
-                          <p translate="no" className="mt-1 truncate font-mono text-[11px] text-stone-500">{summarizeInput(part.input)}</p>
-                          <p className="mt-0.5 text-[11px]">{summary.text}</p>
+                          <p translate="no" className="mt-1 truncate font-mono text-[11px] text-[#4b4740]">{summarizeInput(part.input)}</p>
+                          <p className="mt-0.5 text-[11px] font-semibold">{summary.text}</p>
+                          {isDone && toolName === 'get_menu' && Array.isArray(payload?.dishes) && payload.dishes.length > 0 ? (
+                            <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+                              {(payload.dishes as Array<{ id: string; name: string; price_rupees: number; spice_level: number; safe_for_user: boolean }>).slice(0, 6).map((d) => (
+                                <div key={d.id} className="w-28 shrink-0 border-2 border-[#111111] bg-white">
+                                  <div className="relative h-16 w-full border-b-2 border-[#111111] bg-[#ebe5d8]">
+                                    <Image src={getDishImagePath(d.name)} alt={d.name} width={140} height={80} className="h-full w-full object-cover" />
+                                    <span className={`absolute left-1 top-1 border border-[#111111] px-1 font-mono text-[8px] font-bold uppercase text-[#111111] ${d.safe_for_user ? 'bg-[#6ee7b7]' : 'bg-[#ff6b6b]'}`}>{d.safe_for_user ? 'Safe' : 'Block'}</span>
+                                  </div>
+                                  <div className="p-1 text-[10px]">
+                                    <p className="line-clamp-1 font-bold text-[#111111]">{d.name}</p>
+                                    <p className="font-mono tabular-nums text-[#4b4740]">₹{d.price_rupees} · S{d.spice_level}</p>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          ) : null}
                         </div>
                       );
                     }
@@ -416,27 +434,27 @@ export function GenieClient({
               </div>
             ))
           )}
-          {isBusy ? <div role="status" aria-live="polite" className="flex items-center gap-2 text-xs text-stone-500"><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Genie is thinking…</div> : null}
+          {isBusy ? <div role="status" aria-live="polite" className="flex items-center gap-2 text-xs text-[#4b4740]"><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Genie is thinking…</div> : null}
           {friendlyError ? <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{friendlyError}</div> : null}
           <div ref={scrollEndRef} />
         </div>
 
-        <form onSubmit={onFormSubmit} className="border-t border-stone-200 p-3">
+        <form onSubmit={onFormSubmit} className="border-t-2 border-[#111111] bg-[#f6f1e7] p-3">
           {voiceNote ? <p className="mb-1.5 text-[11px] text-amber-800" aria-live="polite">{voiceNote}</p> : null}
           <div className="flex items-center gap-1.5">
-            <button type="button" onClick={() => setVoiceLang((p) => (p === 'en-IN' ? 'hi-IN' : 'en-IN'))} title="Toggle voice language (English / Hindi)" className="shrink-0 rounded-lg border border-stone-300 px-2 py-2.5 text-[11px] font-semibold text-stone-700 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600">{voiceLang === 'en-IN' ? 'EN' : 'HI'}</button>
-            <button type="button" onClick={toggleMic} aria-label={listening ? 'Stop voice input' : 'Start voice input'} title={voiceProvider === 'deepgram' ? 'Voice input (Deepgram)' : 'Free unlimited browser voice input'} className={`shrink-0 rounded-xl border p-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${listening ? 'border-red-500 bg-red-600 text-white' : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-100'}`}>
+            <button type="button" onClick={() => setVoiceLang((p) => (p === 'en-IN' ? 'hi-IN' : 'en-IN'))} title="Toggle voice language (English / Hindi)" className="nb-btn shrink-0 bg-white px-2.5 py-2.5 font-mono text-[11px] font-bold text-[#111111]">{voiceLang === 'en-IN' ? 'EN' : 'HI'}</button>
+            <button type="button" onClick={toggleMic} aria-label={listening ? 'Stop voice input' : 'Start voice input'} title={voiceProvider === 'deepgram' ? 'Voice input (Deepgram)' : 'Free unlimited browser voice input'} className={`nb-btn shrink-0 p-2.5 ${listening ? 'bg-[#ff6b6b] text-[#111111]' : 'bg-white text-[#111111]'}`}>
               {listening ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
             </button>
-            <button type="button" onClick={() => setSpeakReplies((p) => !p)} aria-pressed={speakReplies} aria-label={speakReplies ? 'Mute spoken replies' : 'Read replies aloud'} title={speakReplies ? 'Voice output ON' : 'Voice output OFF'} className={`shrink-0 rounded-xl border p-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${speakReplies ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-stone-300 bg-white text-stone-600 hover:bg-stone-100'}`}>
+            <button type="button" onClick={() => setSpeakReplies((p) => !p)} aria-pressed={speakReplies} aria-label={speakReplies ? 'Mute spoken replies' : 'Read replies aloud'} title={speakReplies ? 'Voice output ON' : 'Voice output OFF'} className={`nb-btn shrink-0 p-2.5 ${speakReplies ? 'bg-[#6ee7b7] text-[#111111]' : 'bg-white text-[#111111]'}`}>
               {speakReplies ? <Volume2 className="h-4 w-4" aria-hidden="true" /> : <VolumeX className="h-4 w-4" aria-hidden="true" />}
             </button>
             <label htmlFor="genie-input" className="sr-only">Message Genie</label>
-            <input id="genie-input" name="message" type="text" autoComplete="off" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Spicy veg under ₹300, no peanuts…" className="min-w-0 flex-1 rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600" />
+            <input id="genie-input" name="message" type="text" autoComplete="off" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Spicy veg under ₹300, no peanuts…" className="min-w-0 flex-1 nb-input px-3.5 py-2.5 text-sm font-medium" />
             {isBusy ? (
-              <button type="button" onClick={stop} className="shrink-0 rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600">Stop</button>
+              <button type="button" onClick={stop} className="shrink-0 rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-medium text-[#2b2926] hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600">Stop</button>
             ) : (
-              <button type="submit" disabled={!draft.trim()} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-orange-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600" aria-label="Send message">
+              <button type="submit" disabled={!draft.trim()} className="nb-btn inline-flex shrink-0 items-center gap-1.5 bg-[#ff5c2b] px-4 py-2.5 text-sm font-bold text-[#111111]" aria-label="Send message">
                 <Send className="h-4 w-4" aria-hidden="true" /><span className="hidden sm:inline">Send</span>
               </button>
             )}
@@ -445,47 +463,47 @@ export function GenieClient({
       </section>
 
       <aside className="space-y-4">
-        <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+        <div className="nb-card p-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2"><ShoppingBag className="h-4 w-4 text-orange-600" aria-hidden="true" /><h2 className="text-sm font-semibold text-stone-900">Live cart</h2></div>
-            <span className="text-xs text-stone-500 tabular-nums">{cart.item_count} item(s)</span>
+            <div className="flex items-center gap-2"><ShoppingBag className="h-4 w-4 text-[#d93600]" aria-hidden="true" /><h2 className="text-sm font-semibold text-[#111111]">Live cart</h2></div>
+            <span className="text-xs text-[#4b4740] tabular-nums">{cart.item_count} item(s)</span>
           </div>
-          {cart.restaurant ? <p className="mt-2 text-xs text-stone-600">{cart.restaurant.name} · ETA {cart.restaurant.eta_minutes} min{!cart.restaurant.is_open ? <span className="ml-1 font-medium text-red-700">(Closed)</span> : null}</p> : null}
+          {cart.restaurant ? <p className="mt-2 text-xs text-[#4b4740]">{cart.restaurant.name} · ETA {cart.restaurant.eta_minutes} min{!cart.restaurant.is_open ? <span className="ml-1 font-medium text-red-700">(Closed)</span> : null}</p> : null}
           {cart.safety_issues.length > 0 ? <div role="alert" className="mt-3 space-y-1 rounded-lg border border-red-200 bg-red-50 p-2 text-xs text-red-800">{cart.safety_issues.map((i) => <p key={i.dish_id}><strong>{i.code}:</strong> {i.message}</p>)}</div> : null}
           {cartError ? <p role="alert" className="mt-2 rounded bg-red-50 px-2 py-1 text-xs text-red-700">{cartError}</p> : null}
           {cart.items.length === 0 ? (
-            <p className="py-6 text-center text-xs text-stone-500">Your cart is empty. Ask Genie or tap the mic to add something safe.</p>
+            <p className="py-6 text-center text-xs text-[#4b4740]">Your cart is empty. Ask Genie or tap the mic to add something safe.</p>
           ) : (
-            <ul className="mt-3 divide-y divide-stone-100">
+            <ul className="mt-3 divide-y divide-[#111111]/15">
               {cart.items.map((item) => (
                 <li key={item.dish_id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
-                  <div className="min-w-0"><p className="truncate font-medium text-stone-900">{item.name}</p><p className="text-stone-500 tabular-nums">₹{item.unit_price_rupees} each</p></div>
+                  <div className="flex min-w-0 items-center gap-2.5"><Image src={getDishImagePath(item.name)} alt={item.name} width={48} height={36} className="h-9 w-12 shrink-0 border-2 border-[#111111] object-cover" /><div className="min-w-0"><p className="truncate font-bold text-[#111111]">{item.name}</p><p className="font-mono text-[#4b4740] tabular-nums">₹{item.unit_price_rupees} each</p></div></div>
                   <div className="flex shrink-0 items-center gap-1">
-                    <button type="button" disabled={cartBusy} aria-label={`Decrease quantity of ${item.name}`} onClick={() => adjustQty(item.dish_id, item.quantity - 1)} className="rounded border border-stone-300 p-1 hover:bg-stone-100 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600">{item.quantity === 1 ? <Trash2 className="h-3 w-3 text-red-600" aria-hidden="true" /> : <Minus className="h-3 w-3" aria-hidden="true" />}</button>
+                    <button type="button" disabled={cartBusy} aria-label={`Decrease quantity of ${item.name}`} onClick={() => adjustQty(item.dish_id, item.quantity - 1)} className="border-2 border-[#111111] bg-white p-1 hover:bg-[#ffd60a] disabled:opacity-50">{item.quantity === 1 ? <Trash2 className="h-3 w-3 text-red-600" aria-hidden="true" /> : <Minus className="h-3 w-3" aria-hidden="true" />}</button>
                     <span className="w-6 text-center font-medium tabular-nums">{item.quantity}</span>
-                    <button type="button" disabled={cartBusy} aria-label={`Increase quantity of ${item.name}`} onClick={() => adjustQty(item.dish_id, item.quantity + 1)} className="rounded border border-stone-300 p-1 hover:bg-stone-100 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"><Plus className="h-3 w-3" aria-hidden="true" /></button>
+                    <button type="button" disabled={cartBusy} aria-label={`Increase quantity of ${item.name}`} onClick={() => adjustQty(item.dish_id, item.quantity + 1)} className="border-2 border-[#111111] bg-white p-1 hover:bg-[#ffd60a] disabled:opacity-50"><Plus className="h-3 w-3" aria-hidden="true" /></button>
                   </div>
                 </li>
               ))}
             </ul>
           )}
           {cart.items.length > 0 ? (
-            <div className="mt-3 space-y-1 border-t border-stone-200 pt-3 text-xs text-stone-600 tabular-nums">
+            <div className="mt-3 space-y-1 border-t-2 border-[#111111] pt-3 text-xs text-[#4b4740] tabular-nums">
               <div className="flex justify-between"><span>Subtotal</span><span>₹{cart.subtotal_rupees}</span></div>
               <div className="flex justify-between"><span>Packaging &amp; Delivery (demo)</span><span>₹0</span></div>
               <div className="flex justify-between"><span>GST (demo)</span><span>₹0</span></div>
-              <div className="flex items-center justify-between pt-1 text-sm font-semibold text-stone-900"><span>Total at door</span><span>₹{cart.total_rupees}</span></div>
+              <div className="flex items-center justify-between pt-1 text-sm font-semibold text-[#111111]"><span>Total at door</span><span>₹{cart.total_rupees}</span></div>
             </div>
           ) : null}
           {pendingPreview ? (
-            <div className="mt-4 space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs">
+            <div className="mt-4 space-y-2 border-2 border-[#111111] bg-[#ffd60a] p-3 text-xs">
               <p className="font-semibold text-amber-950">Ready to confirm · ₹{pendingPreview.total_rupees}</p>
               <p translate="no" className="font-mono text-[11px] text-amber-900">{pendingPreview.confirmation_id.slice(0, 18)}…</p>
               {pendingPreview.over_budget ? <p className="flex items-start gap-1 text-amber-900"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />Over your budget of ₹{pendingPreview.budget_rupees}.</p> : null}
               {pendingPreview.requires_high_value_confirmation ? (
                 <label className="flex items-start gap-2 text-red-900"><input type="checkbox" checked={hvChecked} onChange={(e) => setHvApprovalForId(e.target.checked ? pendingPreview.confirmation_id : null)} className="mt-0.5" /><span>I explicitly approve this high-value order above ₹2,000.</span></label>
               ) : null}
-              <button type="button" disabled={isBusy || (pendingPreview.requires_high_value_confirmation && !hvChecked)} onClick={confirmPendingOrder} className="w-full rounded-lg bg-emerald-700 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Confirm &amp; Place Order</button>
+              <button type="button" disabled={isBusy || (pendingPreview.requires_high_value_confirmation && !hvChecked)} onClick={confirmPendingOrder} className="nb-btn w-full bg-[#6ee7b7] px-3 py-2 text-xs font-bold text-[#111111]">Confirm &amp; Place Order</button>
             </div>
           ) : null}
         </div>

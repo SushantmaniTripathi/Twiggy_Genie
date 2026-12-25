@@ -75,18 +75,18 @@ export default function SignupPage() {
       <AppNav />
       <main className="mx-auto flex max-w-lg flex-col gap-6 px-4 py-10">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Create your Twiggy account</h1>
-          <p className="mt-1 text-sm text-stone-600">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">Create your Twiggy account</h1>
+          <p className="mt-1 text-sm text-[#4b4740]">
             Your diet, allergens, and budget are enforced in server code on every cart and order action.
           </p>
         </div>
 
         <DemoPersonas />
 
-        <form onSubmit={onSubmit} className="space-y-4 rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
+        <form onSubmit={onSubmit} className="space-y-4 nb-card p-6 ">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="signup-email" className="block text-sm font-medium text-stone-800">
+              <label htmlFor="signup-email" className="block text-sm font-medium text-[#111111]">
                 Email
               </label>
               <input
@@ -98,11 +98,11 @@ export default function SignupPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+                className="mt-1 w-full nb-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
               />
             </div>
             <div>
-              <label htmlFor="signup-password" className="block text-sm font-medium text-stone-800">
+              <label htmlFor="signup-password" className="block text-sm font-medium text-[#111111]">
                 Password
               </label>
               <input
@@ -114,21 +114,21 @@ export default function SignupPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+                className="mt-1 w-full nb-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
               />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="signup-city" className="block text-sm font-medium text-stone-800">
+              <label htmlFor="signup-city" className="block text-sm font-medium text-[#111111]">
                 City
               </label>
               <select
                 id="signup-city"
                 value={city}
                 onChange={(e) => setCity(e.target.value as (typeof CITIES)[number])}
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+                className="mt-1 w-full nb-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
               >
                 {CITIES.map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -136,14 +136,14 @@ export default function SignupPage() {
               </select>
             </div>
             <div>
-              <label htmlFor="signup-diet" className="block text-sm font-medium text-stone-800">
+              <label htmlFor="signup-diet" className="block text-sm font-medium text-[#111111]">
                 Diet
               </label>
               <select
                 id="signup-diet"
                 value={diet}
                 onChange={(e) => setDiet(e.target.value as (typeof DIETS)[number])}
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+                className="mt-1 w-full nb-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
               >
                 {DIETS.map((d) => (
                   <option key={d} value={d}>{d}</option>
@@ -154,7 +154,7 @@ export default function SignupPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="signup-address" className="block text-sm font-medium text-stone-800">
+              <label htmlFor="signup-address" className="block text-sm font-medium text-[#111111]">
                 Delivery address (optional)
               </label>
               <input
@@ -165,11 +165,11 @@ export default function SignupPage() {
                 placeholder="Uses city centre if blank"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+                className="mt-1 w-full nb-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
               />
             </div>
             <div>
-              <label htmlFor="signup-budget" className="block text-sm font-medium text-stone-800">
+              <label htmlFor="signup-budget" className="block text-sm font-medium text-[#111111]">
                 Default budget (₹)
               </label>
               <input
@@ -179,13 +179,13 @@ export default function SignupPage() {
                 step={10}
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+                className="mt-1 w-full nb-input px-3 py-2 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
               />
             </div>
           </div>
 
           <fieldset>
-            <legend className="text-sm font-medium text-stone-800">Allergens to block</legend>
+            <legend className="text-sm font-medium text-[#111111]">Allergens to block</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {CANONICAL_ALLERGENS.map((item) => {
                 const active = allergens.includes(item);
@@ -195,10 +195,10 @@ export default function SignupPage() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => toggleAllergen(item)}
-                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${
+                    className={`nb-chip px-3 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${
                       active
-                        ? 'border-red-600 bg-red-600 text-white'
-                        : 'border-stone-300 bg-stone-50 text-stone-700 hover:bg-stone-100'
+                        ? 'border-[#111111] bg-[#ff6b6b] text-[#111111]'
+                        : 'border-[#111111] bg-white text-[#111111] hover:bg-[#ffd60a]'
                     }`}
                   >
                     {item.replace('_', ' ')}
@@ -209,12 +209,12 @@ export default function SignupPage() {
           </fieldset>
 
           {error ? (
-            <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p role="alert" className="border-2 border-[#111111] bg-[#ff6b6b]/25 px-3 py-2 text-sm text-red-700">
               {error}
             </p>
           ) : null}
           {message ? (
-            <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+            <p role="status" className="border-2 border-[#111111] bg-[#6ee7b7]/35 px-3 py-2 text-sm text-emerald-800">
               {message}
             </p>
           ) : null}
@@ -222,15 +222,15 @@ export default function SignupPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-orange-700 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+            className="w-full  nb-btn bg-[#ff5c2b] px-4 py-2.5 text-sm font-bold text-[#111111] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
           >
             {loading ? 'Creating account…' : 'Sign up'}
           </button>
         </form>
 
-        <p className="text-center text-sm text-stone-600">
+        <p className="text-center text-sm text-[#4b4740]">
           Already have an account?{' '}
-          <Link href="/login" className="font-medium text-orange-700 underline underline-offset-2">
+          <Link href="/login" className="font-medium text-[#d93600] underline underline-offset-2">
             Log in
           </Link>
         </p>

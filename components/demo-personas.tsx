@@ -34,10 +34,10 @@ export function DemoPersonas() {
   }
 
   return (
-    <section className="space-y-3 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+    <section className="space-y-3 nb-card p-5 ">
       <div>
-        <h2 className="text-sm font-semibold text-stone-900">Try instantly — no email required</h2>
-        <p className="mt-0.5 text-xs text-stone-600">
+        <h2 className="text-sm font-semibold text-[#111111]">Try instantly — no email required</h2>
+        <p className="mt-0.5 text-xs text-[#4b4740]">
           Creates an isolated demo user with preset diet, allergens, and city (0 emails sent).
         </p>
       </div>
@@ -50,23 +50,23 @@ export function DemoPersonas() {
               type="button"
               disabled={busyId !== null}
               onClick={() => enterDemo(persona)}
-              className="flex w-full items-center justify-between rounded-lg border border-stone-200 bg-[#fcfaf7] px-3.5 py-2.5 text-left transition-colors hover:border-orange-400 hover:bg-orange-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+              className="flex w-full items-center justify-between nb-btn bg-[#f6f1e7] px-3.5 py-2.5 text-left transition-colors hover:bg-[#ffd60a] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
             >
               <span className="min-w-0">
-                <span className="block text-sm font-medium text-stone-900">{persona.label}</span>
-                <span className="block text-xs text-stone-500">{persona.subtitle}</span>
+                <span className="block text-sm font-medium text-[#111111]">{persona.label}</span>
+                <span className="block text-xs text-[#5b564e]">{persona.subtitle}</span>
               </span>
               {isBusy ? (
-                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-orange-600" aria-hidden="true" />
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#d93600]" aria-hidden="true" />
               ) : (
-                <UserCheck className="h-4 w-4 shrink-0 text-stone-500" aria-hidden="true" />
+                <UserCheck className="h-4 w-4 shrink-0 text-[#5b564e]" aria-hidden="true" />
               )}
             </button>
           );
         })}
       </div>
       {error ? (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <p role="alert" className="border-2 border-[#111111] bg-[#ff6b6b]/25 px-3 py-2 text-xs text-red-700">
           {error}
         </p>
       ) : null}

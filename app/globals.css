@@ -1,13 +1,26 @@
 @import 'tailwindcss';
 
 :root {
-  --background: #fcfaf7;
-  --foreground: #181410;
+  --nb-bg: #f6f1e7;
+  --nb-surface: #ffffff;
+  --nb-ink: #111111;
+  --nb-muted: #4b4740;
+  --nb-accent: #ff5c2b;
+  --nb-turmeric: #ffd60a;
+  --nb-mint: #6ee7b7;
+  --nb-coral: #ff6b6b;
+  --nb-sky: #93c5fd;
+}
+
+@theme inline {
+  --font-sans: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background-color: var(--nb-bg);
+  color: var(--nb-ink);
+  font-family: var(--font-sans);
 }
 
 button, a {
@@ -16,4 +29,65 @@ button, a {
 
 h1, h2 {
   text-wrap: balance;
+}
+
+/* Neo-Brutalist Simple Primitives */
+.nb-card {
+  background-color: var(--nb-surface);
+  border: 2px solid var(--nb-ink);
+  box-shadow: 4px 4px 0 var(--nb-ink);
+}
+
+.nb-card-flat {
+  background-color: var(--nb-surface);
+  border: 2px solid var(--nb-ink);
+}
+
+.nb-btn {
+  border: 2px solid var(--nb-ink);
+  box-shadow: 3px 3px 0 var(--nb-ink);
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out, background-color 120ms ease-out;
+}
+
+.nb-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--nb-ink);
+}
+
+.nb-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--nb-ink);
+}
+
+.nb-btn:focus-visible,
+.nb-input:focus-visible {
+  outline: 2px solid #d93600;
+  outline-offset: 2px;
+}
+
+.nb-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.nb-input {
+  background-color: #ffffff;
+  border: 2px solid var(--nb-ink);
+  color: var(--nb-ink);
+}
+
+.nb-chip {
+  border: 2px solid var(--nb-ink);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-btn {
+    transition: none;
+  }
+  .nb-btn:hover:not(:disabled),
+  .nb-btn:active:not(:disabled) {
+    transform: none;
+  }
 }
