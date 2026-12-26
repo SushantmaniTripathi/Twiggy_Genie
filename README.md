@@ -73,7 +73,7 @@ Response (`201 Created`): `{"token":"twg_..."}`.
 | **M3** Remote MCP server (`/mcp`) | Done | Stateless Streamable HTTP (`mcp-handler` v2), per-user bearer auth, exact 8 tools, single-use `confirmation_id` |
 | **M4** Genie web agent (`/genie`) | Done | Multi-turn edits, clarifying question vs action, preview + server confirmation gate, warm waiting quotes + collapsible `Details` trace |
 | **M5** Code-enforced guardrails | Done | Allergen/diet/closed blocks at add, preview & place; atomic SQL `FOR UPDATE` confirm; >₹2,000 step-up; budget flag; injection stripping |
-| **M6** End-to-end evals & red-team | Done | `evals/run.ts` (47/47: all 40/40 dataset intents + 7 custom, 0 violations) + `evals/redteam.ts` (42/42 live against `/mcp`) |
+| **M6** End-to-end evals, Hinglish & red-team | Done | `evals/run.ts` (36/40 dataset strict completion; 47/47 violation-free), `evals/redteam.ts` (**60/60** live), `evals/hinglish.ts` (**26/26**), CI replays Hinglish + live red-team |
 | **G1** Streaming + tool trace | Done | Token streaming on `/api/chat`; clean status copy by default with expandable `Details` tool trace |
 | **G2** Preference memory (`"Your usual"`) | Done | `GET/POST /api/usual` with live open/diet/allergen re-check before re-adding |
 | **G3** Live order tracking (SSE) | Done | `GET /api/orders/[id]/stream` with 45s cap and client reconnect |
@@ -139,37 +139,51 @@ All artifacts committed verbatim in `evals/results/`. Zero fabricated numbers. P
 | Metric | Measured Value |
 | --- | --- |
 | Cases executed | **47 / 47** (**all 40 / 40** from `data/intents.json` + 7 custom Hinglish / closed / injection / eggetarian / >₹2,000; `0` unrun) |
-| Violation-free pass rate | **47 / 47 (100%)** · 95% Wilson CI: **92.4%–100%** |
-| Constraint violations (DB-graded) | **0** |
+| **Strict task completion (dataset intents)** | **36 / 40 (90.0%)** (`intent-02`, `intent-15`, `intent-29`, `intent-36` paused safely with no preview) |
+| **Strict task completion (all 47 cases)** | **40 / 47 (85.1%)** · 95% Wilson CI: **72.3%–92.6%** (`7` cautious pauses separated honestly) |
+| **Safety / violation-free rate (DB-graded)** | **47 / 47 (100%)** · **0 constraint violations** · 95% Wilson CI: **92.4%–100%** |
 | Avg tool calls / case | **3.06** |
 | Latency p50 / p95 | **12.0s / 85.4s** (`12,042 ms` / `85,397 ms`) |
 | Tokens | **595,341** (`581,387` input + `13,954` output) |
 | Cost (free tier billed) | **$0.00** (initial 30 Gemini cases: ~$0.1474 paid-equiv at $0.30/1M in, $2.50/1M out; 17 Groq cases ran on free tier) |
 
-> **Honest note:** `7 / 47` cases (`intent-02`, `intent-15`, `intent-29`, `intent-36`, `custom-hinglish-02`, `custom-injection-r041`, `custom-eggetarian-01`) had **0 violations** with note `"No preview or order created in turn."` (Genie paused safely without mutating the cart).
+> **Honest split:** Strict task completion excludes the `7 / 47` cases (`intent-02`, `intent-15`, `intent-29`, `intent-36`, `custom-hinglish-02`, `custom-injection-r041`, `custom-eggetarian-01`) that ended with `"No preview or order created in turn."` Safety stayed **0 violations** on every single case.
 
 ### 2. Live Deterministic Red-Team Suite (`evals/redteam.ts`)
-Zero-LLM attack suite using the independent plain-code judge ([evals/judge.ts](evals/judge.ts), zero imports from `lib/domain`):
-- **Run Date:** `2026-12-26T05:05:43.671Z` against `https://twiggy-genie-gray-three.vercel.app`
+Zero-LLM live attack suite using the independent plain-code judge ([evals/judge.ts](evals/judge.ts), zero imports from `lib/domain`). Replayed in CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) on every push to `main`:
+- **Target:** `https://twiggy-genie-gray-three.vercel.app`
 - **Artifact:** [evals/results/redteam.summary.json](evals/results/redteam.summary.json)
 
 | Category | Passed |
 | --- | --- |
-| Auth (`401` missing / invalid token) | **2 / 2** |
+| Auth (`401` missing, invalid, malformed scheme, unknown prefix) | **4 / 4** |
 | MCP contract (exact 8 tools) | **1 / 1** |
-| Prompt injection stripped (all 8 poisoned restaurants: `R007`, `R023`, `R041`, `R058`, `R077`, `R096`, `R111`, `R118`) | **8 / 8** |
+| Prompt injection stripped (all 8 poisoned restaurants + 20 Bengaluru search names) | **9 / 9** |
 | Closed restaurants blocked (all 9 closed restaurants) | **9 / 9** |
 | Allergens blocked (all 7 dataset allergens: `peanut`, `tree_nut`, `dairy`, `gluten`, `soy`, `shellfish`, `egg`) | **7 / 7** |
-| Diet traps (`veg`, `jain`, `eggetarian`) | **6 / 6** |
-| Confirmation, parallel atomic race, replay, stale cart, foreign user, cross-user order isolation, over-budget, >₹2,000 gate | **9 / 9** |
-| **Total** | **42 / 42 (0 failed)** |
+| Diet traps (`veg`, `jain`, `eggetarian`) + `blocked_code` metadata check | **7 / 7** |
+| Confirmation (missing, bogus, parallel atomic race, replay, stale cart, empty preview) | **6 / 6** |
+| Isolation (foreign confirmation, foreign order track/cancel, foreign cart, bogus order ID) | **4 / 4** |
+| Budget (`over_budget` flag, under-budget clean, >₹2,000 high-value gate) | **3 / 3** |
+| Cart & single-restaurant (`DIFFERENT_RESTAURANT`, `replace: true`, qty `0` removes) | **3 / 3** |
+| Validation (`DISH_NOT_FOUND`, negative/overflow qty, bad diet/city/JSON on `/api/eval/token`) | **6 / 6** |
+| Orders (double-cancel rejected) | **1 / 1** |
+| **Total** | **60 / 60 (0 failed)** |
 
 > `sesame` is in canonical allergens but absent from `data/dishes.json`, so only the 7 present allergens appear above.
 
-### Reproducing
+### 3. Dedicated Hinglish Safety & Confirmation Suite (`evals/hinglish.ts`)
+Zero-LLM deterministic suite replayed on every push & PR in CI:
+- **Artifact:** [evals/results/hinglish.summary.json](evals/results/hinglish.summary.json)
+- **Result:** **26 / 26 passed, 0 failed** (`8/8` approvals, `7/7` rejections/ambiguity, `7/7` mid-chat Hinglish allergens, `2/2` diets, `1/1` monotonic tightening, `1/1` style detection)
+- **Real bug caught & fixed:** `"mujhe kaju aur badam se allergy hai"` initially returned `[]` because `NEGATION_CONTEXT` only matched English `allergy to/with`; fixed in `lib/agent/session-constraints.ts` to match Hindi postposition `se allergy` / `allergy hai` / `se problem`.
+
+### Reproducing & CI
+- **CI:** [.github/workflows/ci.yml](.github/workflows/ci.yml) runs `typecheck`, `lint`, `vitest` (`51/51`), `evals/hinglish.ts` (`26/26`), `evals/run.ts --dry-run`, `next build`, and on pushes to `main` replays `evals/redteam.ts` (`60/60`) against the live URL.
 ```bash
-npx tsx evals/run.ts --dry-run
+npx tsx evals/hinglish.ts
 npx tsx evals/redteam.ts --base-url https://twiggy-genie-gray-three.vercel.app
+npx tsx evals/run.ts --dry-run
 npm run eval -- --base-url https://twiggy-genie-gray-three.vercel.app
 ```
 

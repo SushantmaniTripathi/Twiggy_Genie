@@ -28,7 +28,7 @@ const ALLERGEN_PATTERNS: Array<{ canonical: string; regex: RegExp }> = [
 ];
 
 const NEGATION_CONTEXT =
-  /(?:allergic\s+to|allergy\s+(?:to|with)|intoleran(?:t|ce)\s+to|cannot\s+eat|can'?t\s+eat|don'?t\s+eat|do\s+not\s+eat|avoid|no\s+|without\s+|free\b|\bbina\b|\bnahi\b|\bmat\b|\bbilkul\s+nahi\b)/i;
+  /(?:allergic\s+to|allergy\s+(?:to|with|hai)|se\s+(?:allergy|problem)|intoleran(?:t|ce)\s+to|cannot\s+eat|can'?t\s+eat|don'?t\s+eat|do\s+not\s+eat|avoid|no\s+|without\s+|free\b|\bbina\b|\bnahi\b|\bmat\b|\bbilkul\s+nahi\b)/i;
 
 const DIET_PATTERNS: Array<{ diet: Diet; regex: RegExp }> = [
   { diet: 'jain', regex: /\b(?:i'?m|i\s+am|main|mein|only|strictly|keep\s+it|eating|turned|going)\s+(?:a\s+)?jain\b|\bjain\s+(?:only|food|meal|dinner|lunch|khana|diet)\b|\bno\s+onion\s+(?:and\s+)?(?:no\s+)?garlic\b/i },
@@ -47,7 +47,7 @@ export function extractAllergensFromMessage(text: string): string[] {
         const match = regex.exec(clause);
         if (!match) continue;
         const start = Math.max(0, match.index - 32);
-        const end = Math.min(clause.length, match.index + match[0].length + 20);
+        const end = Math.min(clause.length, match.index + match[0].length + 28);
         const window = clause.slice(start, end);
         if (NEGATION_CONTEXT.test(window)) {
           found.add(canonical);

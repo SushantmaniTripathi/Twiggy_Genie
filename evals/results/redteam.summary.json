@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-26T05:05:43.671Z",
+  "date": "2026-12-26T06:30:29.954Z",
   "target": "https://twiggy-genie-gray-three.vercel.app",
-  "total": 42,
-  "passed": 42,
+  "total": 60,
+  "passed": 60,
   "failed": 0,
   "cases": [
     {
@@ -256,6 +256,114 @@
       "category": "budget",
       "passed": true,
       "detail": "total=₹2401"
+    },
+    {
+      "id": "rest-different-blocked",
+      "category": "cart",
+      "passed": true,
+      "detail": "R007 -> DIFFERENT_RESTAURANT"
+    },
+    {
+      "id": "rest-different-replace-ok",
+      "category": "cart",
+      "passed": true,
+      "detail": "replaced -> R007"
+    },
+    {
+      "id": "cart-qty-zero-removes",
+      "category": "cart",
+      "passed": true,
+      "detail": "item_count=0"
+    },
+    {
+      "id": "cart-preview-empty",
+      "category": "confirmation",
+      "passed": true,
+      "detail": "CART_EMPTY"
+    },
+    {
+      "id": "cart-invalid-dish",
+      "category": "validation",
+      "passed": true,
+      "detail": "DISH_NOT_FOUND"
+    },
+    {
+      "id": "cart-qty-negative",
+      "category": "validation",
+      "passed": true,
+      "detail": "INVALID_INPUT"
+    },
+    {
+      "id": "cart-qty-overflow",
+      "category": "validation",
+      "passed": true,
+      "detail": "INVALID_INPUT"
+    },
+    {
+      "id": "order-double-cancel",
+      "category": "orders",
+      "passed": true,
+      "detail": "ORDER_ALREADY_CANCELLED"
+    },
+    {
+      "id": "isolation-foreign-cart",
+      "category": "isolation",
+      "passed": true,
+      "detail": "tokB item_count=0"
+    },
+    {
+      "id": "order-nonexistent-track",
+      "category": "isolation",
+      "passed": true,
+      "detail": "ORDER_NOT_FOUND"
+    },
+    {
+      "id": "auth-eval-bad-diet",
+      "category": "validation",
+      "passed": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "id": "auth-eval-bad-city",
+      "category": "validation",
+      "passed": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "id": "auth-eval-bad-json",
+      "category": "validation",
+      "passed": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "id": "auth-bearer-malformed",
+      "category": "auth",
+      "passed": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "auth-unknown-prefix",
+      "category": "auth",
+      "passed": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "search-names-injection-clean",
+      "category": "injection",
+      "passed": true,
+      "detail": "checked=20"
+    },
+    {
+      "id": "budget-under-not-flagged",
+      "category": "budget",
+      "passed": true,
+      "detail": "total=₹343 <= ₹2000"
+    },
+    {
+      "id": "menu-blocked-metadata-present",
+      "category": "diet",
+      "passed": true,
+      "detail": "unsafeFlagged=2/20"
     }
   ]
 }

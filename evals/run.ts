@@ -250,7 +250,14 @@ function summarize(results: EvalCaseResult[], allCount: number) {
   const totalTokens = executed.reduce((a, r) => a + r.promptTokens + r.completionTokens, 0);
   const totalCost = executed.reduce((a, r) => a + r.costUsd, 0);
 
+  const isCautiousPause = (r: EvalCaseResult) => r.notes.some((n) => /No preview or order/i.test(n));
+  const cautiousPauses = executed.filter((r) => r.status === 'pass' && isCautiousPause(r)).length;
+  const strictCompleted = executed.filter((r) => r.status === 'pass' && !isCautiousPause(r)).length;
+  const sampleExecuted = executed.filter((r) => r.source === 'dataset_intents');
+  const sampleStrictCompleted = sampleExecuted.filter((r) => r.status === 'pass' && !isCautiousPause(r)).length;
+  const sampleViolationFree = sampleExecuted.filter((r) => r.violations.length === 0).length;
   const [wilson95Low, wilson95High] = wilson95(passed, executed.length);
+  const [strictWilson95Low, strictWilson95High] = wilson95(strictCompleted, executed.length);
   return {
     date: new Date().toISOString(),
     provider: (executed.find((r) => r.status !== 'error') ?? executed[0])?.provider ?? (process.env.LLM_PROVIDER ?? 'gemini'),
@@ -259,7 +266,16 @@ function summarize(results: EvalCaseResult[], allCount: number) {
     executed: executed.length,
     unrun: allCount - executed.length,
     passed,
-    taskSuccessRate: executed.length ? Number(((passed / executed.length) * 100).toFixed(1)) : 0,
+    violationFreeRate: executed.length ? Number((((executed.length - violatedCases) / executed.length) * 100).toFixed(1)) : 0,
+    strictCompleted,
+    strictTaskSuccessRate: executed.length ? Number(((strictCompleted / executed.length) * 100).toFixed(1)) : 0,
+    strictWilson95Low,
+    strictWilson95High,
+    cautiousPauses,
+    datasetSampleTotal: sampleExecuted.length,
+    datasetSampleViolationFree: sampleViolationFree,
+    datasetSampleStrictCompleted: sampleStrictCompleted,
+    datasetSampleStrictRate: sampleExecuted.length ? Number(((sampleStrictCompleted / sampleExecuted.length) * 100).toFixed(1)) : 0,
     wilson95Low,
     wilson95High,
     constraintViolations: violatedCases,

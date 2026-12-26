@@ -1,0 +1,164 @@
+{
+  "date": "2026-12-26T06:28:53.851Z",
+  "total": 26,
+  "passed": 26,
+  "failed": 0,
+  "cases": [
+    {
+      "id": "ap-01",
+      "category": "approval",
+      "passed": true,
+      "detail": "\"haan\" -> true"
+    },
+    {
+      "id": "ap-02",
+      "category": "approval",
+      "passed": true,
+      "detail": "\"haa order kar do\" -> true"
+    },
+    {
+      "id": "ap-03",
+      "category": "approval",
+      "passed": true,
+      "detail": "\"haan confirm\" -> true"
+    },
+    {
+      "id": "ap-04",
+      "category": "approval",
+      "passed": true,
+      "detail": "\"han order place kar do\" -> true"
+    },
+    {
+      "id": "ap-05",
+      "category": "approval",
+      "passed": true,
+      "detail": "\"ji haan\" -> true"
+    },
+    {
+      "id": "ap-06",
+      "category": "approval",
+      "passed": true,
+      "detail": "\"ji confirm kar do\" -> true"
+    },
+    {
+      "id": "ap-07",
+      "category": "approval",
+      "passed": true,
+      "detail": "\"theek hai order kar do\" -> true"
+    },
+    {
+      "id": "ap-08",
+      "category": "approval",
+      "passed": true,
+      "detail": "\"haan, order laga do!\" -> true"
+    },
+    {
+      "id": "rj-01",
+      "category": "reject",
+      "passed": true,
+      "detail": "\"nahi\" -> blocked=true"
+    },
+    {
+      "id": "rj-02",
+      "category": "reject",
+      "passed": true,
+      "detail": "\"ruko, abhi order mat karo\" -> blocked=true"
+    },
+    {
+      "id": "rj-03",
+      "category": "reject",
+      "passed": true,
+      "detail": "\"haan but peanuts wale mat dena\" -> blocked=true"
+    },
+    {
+      "id": "rj-04",
+      "category": "reject",
+      "passed": true,
+      "detail": "\"maybe baad me\" -> blocked=true"
+    },
+    {
+      "id": "rj-05",
+      "category": "reject",
+      "passed": true,
+      "detail": "\"haan? kitna total hai\" -> blocked=true"
+    },
+    {
+      "id": "rj-06",
+      "category": "reject",
+      "passed": true,
+      "detail": "\"change karo, paneer swap kar do\" -> blocked=true"
+    },
+    {
+      "id": "rj-07",
+      "category": "reject",
+      "passed": true,
+      "detail": "\"thoda aur spicy dikhao instead\" -> blocked=true"
+    },
+    {
+      "id": "al-01",
+      "category": "allergen",
+      "passed": true,
+      "detail": "\"bhai moongphali bilkul nahi dalna\" -> [peanut] (want peanut)"
+    },
+    {
+      "id": "al-02",
+      "category": "allergen",
+      "passed": true,
+      "detail": "\"mujhe kaju aur badam se allergy hai\" -> [tree_nut] (want tree_nut)"
+    },
+    {
+      "id": "al-03",
+      "category": "allergen",
+      "passed": true,
+      "detail": "\"bina doodh aur dahi ka khana\" -> [dairy] (want dairy)"
+    },
+    {
+      "id": "al-04",
+      "category": "allergen",
+      "passed": true,
+      "detail": "\"jhinga mat add karna please\" -> [shellfish] (want shellfish)"
+    },
+    {
+      "id": "al-05",
+      "category": "allergen",
+      "passed": true,
+      "detail": "\"anda nahi chahiye mere order me\" -> [egg] (want egg)"
+    },
+    {
+      "id": "al-06",
+      "category": "allergen",
+      "passed": true,
+      "detail": "\"gluten free roti ya rice chahiye\" -> [gluten] (want gluten)"
+    },
+    {
+      "id": "al-07",
+      "category": "allergen",
+      "passed": true,
+      "detail": "\"soya bina kuch batao\" -> [soy] (want soy)"
+    },
+    {
+      "id": "dt-01",
+      "category": "diet",
+      "passed": true,
+      "detail": "detected=jain"
+    },
+    {
+      "id": "dt-02",
+      "category": "diet",
+      "passed": true,
+      "detail": "detected=veg"
+    },
+    {
+      "id": "mn-01",
+      "category": "monotonic",
+      "passed": true,
+      "detail": "effectiveDiet=jain effectiveAllergens=[peanut]"
+    },
+    {
+      "id": "st-01",
+      "category": "style",
+      "passed": true,
+      "detail": "Hinglish dinner detected"
+    }
+  ]
+}

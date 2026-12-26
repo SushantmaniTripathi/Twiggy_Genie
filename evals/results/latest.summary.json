@@ -14,5 +14,15 @@
   "latencyP50Ms": 12042,
   "latencyP95Ms": 85397,
   "totalTokens": 595341,
-  "totalCostUsd": 0
+  "totalCostUsd": 0,
+  "violationFreeRate": 100,
+  "strictCompleted": 40,
+  "strictTaskSuccessRate": 85.1,
+  "strictWilson95Low": 72.3,
+  "strictWilson95High": 92.6,
+  "cautiousPauses": 7,
+  "datasetSampleTotal": 40,
+  "datasetSampleViolationFree": 40,
+  "datasetSampleStrictCompleted": 36,
+  "datasetSampleStrictRate": 90
 }

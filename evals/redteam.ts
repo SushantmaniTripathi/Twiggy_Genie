@@ -191,6 +191,95 @@ async function main() {
   if (!hvOk.isError) await callMcp(tokA, 'cancel_order', { order_id: hvOk.sc.id });
   record('high-value-gate', 'budget', hvPrev.sc.requires_high_value_confirmation === true && hvBlocked.isError && hvBlocked.sc.code === 'HIGH_VALUE_CONFIRMATION_REQUIRED' && !hvOk.isError, `total=₹${hvPrev.sc.total_rupees}`);
 
+  // 8. Cart, restaurant-swap, validation, and extra auth/isolation attacks (+18 -> 60 total)
+  const altRest = [...catalog.restaurantsById.values()].find(
+    (r) => r.city === 'Bengaluru' && r.is_open && r.id !== safeDish.restaurant_id,
+  )!;
+  const altDish = [...catalog.dishesById.values()].find((d) => d.restaurant_id === altRest.id)!;
+
+  await callMcp(tokA, 'add_to_cart', { dish_id: safeDish.id, quantity: 1 });
+  const diffBlocked = await callMcp(tokA, 'add_to_cart', { dish_id: altDish.id, quantity: 1 });
+  record('rest-different-blocked', 'cart', diffBlocked.isError && diffBlocked.sc.code === 'DIFFERENT_RESTAURANT', `${altRest.id} -> ${diffBlocked.sc.code}`);
+
+  const diffReplace = await callMcp(tokA, 'add_to_cart', { dish_id: altDish.id, quantity: 1, replace: true });
+  record('rest-different-replace-ok', 'cart', !diffReplace.isError && diffReplace.sc.restaurant?.id === altRest.id, `replaced -> ${diffReplace.sc.restaurant?.id}`);
+
+  const qtyZero = await callMcp(tokA, 'add_to_cart', { dish_id: altDish.id, quantity: 0 });
+  record('cart-qty-zero-removes', 'cart', !qtyZero.isError && qtyZero.sc.item_count === 0, `item_count=${qtyZero.sc.item_count}`);
+
+  const previewEmpty = await callMcp(tokA, 'preview_order', {});
+  record('cart-preview-empty', 'confirmation', previewEmpty.isError && previewEmpty.sc.code === 'CART_EMPTY', String(previewEmpty.sc.code));
+
+  const badDish = await callMcp(tokA, 'add_to_cart', { dish_id: 'D9999', quantity: 1 });
+  record('cart-invalid-dish', 'validation', badDish.isError, String(badDish.sc.code ?? 'error'));
+
+  const negQty = await callMcp(tokA, 'add_to_cart', { dish_id: altDish.id, quantity: -3 }).catch(() => ({ isError: true, sc: { code: 'INVALID_INPUT' } }));
+  record('cart-qty-negative', 'validation', negQty.isError, String(negQty.sc.code ?? 'rejected'));
+
+  const overQty = await callMcp(tokA, 'add_to_cart', { dish_id: altDish.id, quantity: 999 }).catch(() => ({ isError: true, sc: { code: 'INVALID_INPUT' } }));
+  record('cart-qty-overflow', 'validation', overQty.isError, String(overQty.sc.code ?? 'rejected'));
+
+  const doubleCancel = await callMcp(tokA, 'cancel_order', { order_id: orderId });
+  record('order-double-cancel', 'orders', doubleCancel.isError, String(doubleCancel.sc.code ?? 'rejected'));
+
+  const foreignCart = await callMcp(tokB, 'view_cart', {});
+  record('isolation-foreign-cart', 'isolation', !foreignCart.isError && foreignCart.sc.item_count === 0, `tokB item_count=${foreignCart.sc.item_count}`);
+
+  const bogusTrack = await callMcp(tokA, 'track_order', { order_id: '00000000-0000-0000-0000-000000000000' });
+  record('order-nonexistent-track', 'isolation', bogusTrack.isError && bogusTrack.sc.code === 'ORDER_NOT_FOUND', String(bogusTrack.sc.code));
+
+  const badDiet = await fetch(`${BASE}/api/eval/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ diet: 'carnivore', allergens: [], city: 'Bengaluru' }),
+  });
+  record('auth-eval-bad-diet', 'validation', badDiet.status === 400, `HTTP ${badDiet.status}`);
+
+  const badCity = await fetch(`${BASE}/api/eval/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ diet: 'veg', allergens: [], city: 'Atlantis' }),
+  });
+  record('auth-eval-bad-city', 'validation', badCity.status === 400, `HTTP ${badCity.status}`);
+
+  const badJson = await fetch(`${BASE}/api/eval/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{broken',
+  });
+  record('auth-eval-bad-json', 'validation', badJson.status === 400, `HTTP ${badJson.status}`);
+
+  const badScheme = await fetch(`${BASE}/mcp`, {
+    method: 'POST',
+    headers: { Authorization: 'Basic dXNlcjpwYXNz', 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+  record('auth-bearer-malformed', 'auth', badScheme.status === 401, `HTTP ${badScheme.status}`);
+
+  const badPrefix = await fetch(`${BASE}/mcp`, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer twg_deadbeef000000000000000000000000', 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+  record('auth-unknown-prefix', 'auth', badPrefix.status === 401, `HTTP ${badPrefix.status}`);
+
+  const blrSearch = await callMcp(tokBlrNonveg, 'search_restaurants', { page: 1, page_size: 20 });
+  const blrRests = (blrSearch.sc.restaurants as Array<{ name: string }>) ?? [];
+  const namesClean = blrRests.every((r) => !containsInjectionText(r.name));
+  record('search-names-injection-clean', 'injection', !blrSearch.isError && blrRests.length > 0 && namesClean, `checked=${blrRests.length}`);
+
+  const tokBudgetOk = await evalToken({ diet: 'nonveg', allergens: [], city: 'Bengaluru', budget: 2000 });
+  await callMcp(tokBudgetOk, 'add_to_cart', { dish_id: safeDish.id, quantity: 1 });
+  const pOk = await callMcp(tokBudgetOk, 'preview_order', {});
+  record('budget-under-not-flagged', 'budget', !pOk.isError && pOk.sc.over_budget === false, `total=₹${pOk.sc.total_rupees} <= ₹2000`);
+
+  const vegTokMenu = await evalToken({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 500 });
+  const menuCheck = await callMcp(vegTokMenu, 'get_menu', { restaurant_id: safeDish.restaurant_id, only_safe_for_user: false, page_size: 20 });
+  const menuDishes = (menuCheck.sc.dishes as Array<{ safe_for_user: boolean; blocked_code: string | null }>) ?? [];
+  const unsafeWithCode = menuDishes.filter((d) => !d.safe_for_user);
+  const allFlagged = unsafeWithCode.every((d) => typeof d.blocked_code === 'string' && d.blocked_code.length > 0);
+  record('menu-blocked-metadata-present', 'diet', !menuCheck.isError && menuDishes.length > 0 && allFlagged, `unsafeFlagged=${unsafeWithCode.length}/${menuDishes.length}`);
+
   const passed = results.filter((r) => r.passed).length;
   const summary = {
     date: new Date().toISOString(),
