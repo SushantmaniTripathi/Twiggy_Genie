@@ -563,10 +563,6 @@ export function GenieClient({
               <MapPin className="h-3.5 w-3.5 text-[var(--color-paid-ink)]" aria-hidden="true" />
               <span className="truncate font-medium text-[var(--color-ink)]">{profile.city}</span>
             </Link>
-            <span className="hidden items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium sm:inline-flex" style={{ backgroundColor: 'var(--color-safe-bg)', color: 'var(--color-safe-ink)' }}>
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              Guardrails active
-            </span>
           </div>
           <div className="flex items-center gap-2">
           {messages.length > 0 ? (
