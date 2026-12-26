@@ -131,7 +131,7 @@ export default async function HomePage() {
             </span>
             <h2 className="mt-4 text-base font-semibold text-[var(--color-ink)]">Remote MCP, groups &amp; voice</h2>
             <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-muted)]">
-              Stateless Streamable HTTP at <code className="fig text-xs font-medium">/mcp</code> with per-user bearer tokens, plus browser voice ordering and shared group split-bills.
+              Stateless Streamable HTTP at <code className="fig text-xs font-medium">/mcp</code> with per-user bearer tokens, plus voice ordering and shared group split-bills.
             </p>
           </article>
         </section>

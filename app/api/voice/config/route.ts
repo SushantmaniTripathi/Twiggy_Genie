@@ -4,9 +4,11 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const hasDeepgram = Boolean(process.env.DEEPGRAM_API_KEY?.trim());
+  const hasGroq = Boolean(process.env.GROQ_API_KEY?.trim());
+  const enableGroqTts = hasGroq && process.env.ENABLE_GROQ_TTS === 'true';
   return NextResponse.json({
-    provider: hasDeepgram ? 'deepgram' : 'browser',
+    stt: hasGroq ? 'groq' : 'browser',
+    tts: enableGroqTts ? 'groq' : 'browser',
     fallback: 'browser',
   });
 }

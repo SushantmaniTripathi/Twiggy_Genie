@@ -5,6 +5,8 @@ import { unauthorizedResponse } from '@/lib/http/errors';
 
 export const runtime = 'nodejs';
 
+const ALLOWED_VOICES = ['autumn', 'diana', 'hannah', 'austin', 'daniel', 'troy'] as const;
+
 const TtsSchema = z.object({
   text: z.string().trim().min(1).max(1000),
 });
@@ -13,33 +15,53 @@ export async function POST(request: Request) {
   const session = await getAuthenticatedSession();
   if (!session) return unauthorizedResponse();
 
-  const apiKey = process.env.DEEPGRAM_API_KEY?.trim();
-  if (!apiKey) {
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  if (!apiKey || process.env.ENABLE_GROQ_TTS !== 'true') {
     return NextResponse.json(
-      { error: { code: 'VOICE_BROWSER_ONLY', message: 'Deepgram key not configured; use browser speech synthesis.' } },
+      { error: { code: 'TTS_BROWSER_DEFAULT', message: 'Using unlimited browser speech output.' } },
       { status: 501 },
     );
   }
 
+  let text: string;
   try {
-    const { text } = TtsSchema.parse(await request.json());
-    const dgRes = await fetch('https://api.deepgram.com/v1/speak?model=aura-2-thalia-en', {
+    text = TtsSchema.parse(await request.json()).text;
+  } catch {
+    return NextResponse.json(
+      { error: { code: 'INVALID_INPUT', message: 'Provide non-empty text up to 1000 characters.' } },
+      { status: 400 },
+    );
+  }
+
+  const snippet = text.length > 400 ? text.slice(0, 400).replace(/\s+\S*$/, '') : text;
+  const rawVoice = (process.env.GROQ_TTS_VOICE?.trim() || 'autumn').toLowerCase();
+  const voice = (ALLOWED_VOICES as readonly string[]).includes(rawVoice) ? rawVoice : 'autumn';
+  const model = process.env.GROQ_TTS_MODEL?.trim() || 'canopylabs/orpheus-v1-english';
+
+  try {
+    const groqRes = await fetch('https://api.groq.com/openai/v1/audio/speech', {
       method: 'POST',
       headers: {
-        Authorization: `Token ${apiKey}`,
+        Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ model, voice, input: snippet, response_format: 'wav' }),
     });
-    if (!dgRes.ok) {
-      return NextResponse.json({ error: { code: 'TTS_FAILED', message: 'Voice playback temporarily unavailable.' } }, { status: 502 });
+    if (!groqRes.ok) {
+      return NextResponse.json(
+        { error: { code: 'TTS_UNAVAILABLE', message: 'Server TTS unavailable; falling back to browser speech.' } },
+        { status: groqRes.status === 429 ? 429 : 503 },
+      );
     }
-    const buf = await dgRes.arrayBuffer();
+    const buf = await groqRes.arrayBuffer();
     return new Response(buf, {
       status: 200,
-      headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' },
+      headers: { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store' },
     });
   } catch {
-    return NextResponse.json({ error: { code: 'TTS_FAILED', message: 'Voice synthesis failed.' } }, { status: 502 });
+    return NextResponse.json(
+      { error: { code: 'TTS_FAILED', message: 'Voice synthesis failed.' } },
+      { status: 502 },
+    );
   }
 }

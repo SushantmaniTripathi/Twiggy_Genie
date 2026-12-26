@@ -136,13 +136,6 @@ const ACTIVE_CART_CHIPS = [
   'Clear my cart',
 ];
 
-type BrowserRecognition = {
-  lang: string; interimResults: boolean; maxAlternatives: number;
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onerror: ((e: { error: string }) => void) | null;
-  onend: (() => void) | null;
-  start: () => void; stop: () => void;
-};
 
 export function GenieClient({
   profile,
@@ -173,8 +166,8 @@ export function GenieClient({
   const [usualBusy, setUsualBusy] = useState(false);
   const [draft, setDraft] = useState('');
   const [hvApprovalForId, setHvApprovalForId] = useState<string | null>(null);
-  const [voiceProvider, setVoiceProvider] = useState<'browser' | 'deepgram'>('browser');
-  const [voiceLang, setVoiceLang] = useState<'en-IN' | 'hi-IN'>('en-IN');
+  const [voiceCfg, setVoiceCfg] = useState<{ stt: 'groq' | 'browser'; tts: 'groq' | 'browser' }>({ stt: 'browser', tts: 'browser' });
+  const [voiceLang, setVoiceLang] = useState<'auto' | 'en' | 'hi'>('auto');
   const [listening, setListening] = useState(false);
   const [speakReplies, setSpeakReplies] = useState(false);
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
@@ -183,8 +176,8 @@ export function GenieClient({
   const messagesPaneRef = useRef<HTMLDivElement | null>(null);
   const hydratedChatRef = useRef(false);
   const lastSpokenId = useRef<string | null>(null);
-  const recognitionRef = useRef<BrowserRecognition | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const recognitionRef = useRef<{ lang: string; interimResults: boolean; maxAlternatives: number; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null; start: () => void; stop: () => void; } | null>(null);
   const transport = useMemo(() => new DefaultChatTransport({ api: '/api/chat' }), []);
 
   const refreshCart = useCallback(async () => {
@@ -219,17 +212,19 @@ export function GenieClient({
       const speakBrowser = () => {
         if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = voiceLang;
+          u.lang = voiceLang === 'hi' ? 'hi-IN' : 'en-IN';
           window.speechSynthesis.cancel();
           window.speechSynthesis.speak(u);
         }
       };
-      if (voiceProvider === 'deepgram') {
+      if (voiceCfg.tts === 'groq') {
         fetch('/api/voice/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) })
           .then((r) => (r.ok ? r.blob() : Promise.reject(new Error('tts'))))
           .then((b) => { const url = URL.createObjectURL(b); const a = new Audio(url); a.onended = () => URL.revokeObjectURL(url); void a.play(); })
           .catch(speakBrowser);
-      } else speakBrowser();
+      } else {
+        speakBrowser();
+      }
     },
   });
 
@@ -240,7 +235,7 @@ export function GenieClient({
     let active = true;
     fetch('/api/weather', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d: { weather?: WeatherContext | null } | null) => { if (active && d?.weather) setWeather(d.weather); }).catch(() => {});
     fetch('/api/usual', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d: { usual?: UsualSuggestion | null } | null) => { if (active && d?.usual) setUsual(d.usual); }).catch(() => {});
-    fetch('/api/voice/config', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d: { provider?: 'browser' | 'deepgram' } | null) => { if (active && d?.provider) setVoiceProvider(d.provider); }).catch(() => {});
+    fetch('/api/voice/config', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d: { stt?: 'groq' | 'browser'; tts?: 'groq' | 'browser' } | null) => { if (active && d?.stt && d?.tts) setVoiceCfg({ stt: d.stt, tts: d.tts }); }).catch(() => {});
     Promise.resolve().then(() => {
       if (!active || hydratedChatRef.current) return;
       hydratedChatRef.current = true;
@@ -449,36 +444,78 @@ export function GenieClient({
     try { localStorage.removeItem(storageKey); } catch {}
   }
 
+  function startBrowserStt() {
+    type RecCtor = new () => NonNullable<typeof recognitionRef.current>;
+    const w = window as unknown as { SpeechRecognition?: RecCtor; webkitSpeechRecognition?: RecCtor };
+    const Rec = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Rec) {
+      setVoiceNote('Browser voice requires Chrome, Edge, or Safari.');
+      return;
+    }
+    const rec = new Rec();
+    rec.lang = voiceLang === 'hi' ? 'hi-IN' : 'en-IN';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onresult = (ev) => {
+      const t = ev.results?.[0]?.[0]?.transcript?.trim() ?? '';
+      if (t) setDraft((p) => (p ? `${p} ${t}` : t));
+    };
+    rec.onerror = (ev) => {
+      setVoiceNote(ev.error === 'not-allowed' ? 'Microphone blocked.' : 'Could not hear clearly. Try again.');
+      setListening(false);
+    };
+    rec.onend = () => setListening(false);
+    recognitionRef.current = rec;
+    setListening(true);
+    rec.start();
+  }
+
   async function toggleMic() {
     setVoiceNote(null);
-    if (listening) { recognitionRef.current?.stop(); recorderRef.current?.stop(); setListening(false); return; }
-    if (voiceProvider === 'deepgram' && typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
+    if (listening) {
+      recognitionRef.current?.stop();
+      if (recorderRef.current && recorderRef.current.state !== 'inactive') recorderRef.current.stop();
+      setListening(false);
+      return;
+    }
+    if (voiceCfg.stt === 'groq' && typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined') {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const rec = new MediaRecorder(stream);
         const chunks: BlobPart[] = [];
         rec.ondataavailable = (ev) => { if (ev.data.size > 0) chunks.push(ev.data); };
         rec.onstop = async () => {
-          stream.getTracks().forEach((t) => t.stop()); setListening(false);
+          stream.getTracks().forEach((t) => t.stop());
+          setListening(false);
           const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+          if (blob.size === 0) return;
           setVoiceNote('Transcribing…');
-          const res = await fetch('/api/voice/stt', { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+          const qs = voiceLang === 'auto' ? '' : `?lang=${voiceLang}`;
+          const res = await fetch(`/api/voice/stt${qs}`, {
+            method: 'POST',
+            headers: { 'Content-Type': blob.type || 'audio/webm' },
+            body: blob,
+          });
           const json = await res.json().catch(() => null);
-          if (res.ok && json?.transcript) { setDraft((p) => (p ? `${p} ${String(json.transcript)}` : String(json.transcript))); setVoiceNote(null); }
-          else setVoiceNote('Voice server busy. Please type or retry.');
+          if (res.ok && json?.transcript) {
+            setDraft((p) => (p ? `${p} ${String(json.transcript)}` : String(json.transcript)));
+            setVoiceNote(null);
+          } else {
+            // Rate limit / unavailable -> keep user moving smoothly via browser voice note
+            setVoiceNote('High voice traffic right now — switched to browser mic on next tap.');
+            setVoiceCfg((prev) => ({ ...prev, stt: 'browser' }));
+          }
         };
-        recorderRef.current = rec; rec.start(); setListening(true); return;
-      } catch { setVoiceNote('Microphone permission denied.'); return; }
+        recorderRef.current = rec;
+        rec.start();
+        setListening(true);
+        return;
+      } catch {
+        setVoiceNote('Microphone permission denied.');
+        return;
+      }
     }
-    const w = window as unknown as { SpeechRecognition?: new () => BrowserRecognition; webkitSpeechRecognition?: new () => BrowserRecognition };
-    const Rec = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!Rec) { setVoiceNote('Free browser voice requires Chrome, Edge, or Safari.'); return; }
-    const recognition = new Rec();
-    recognition.lang = voiceLang; recognition.interimResults = false; recognition.maxAlternatives = 1;
-    recognition.onresult = (ev) => { const t = ev.results?.[0]?.[0]?.transcript?.trim() ?? ''; if (t) setDraft((p) => (p ? `${p} ${t}` : t)); };
-    recognition.onerror = (ev) => { setVoiceNote(ev.error === 'not-allowed' ? 'Microphone blocked.' : 'Could not hear clearly. Try again.'); setListening(false); };
-    recognition.onend = () => setListening(false);
-    recognitionRef.current = recognition; setListening(true); recognition.start();
+    startBrowserStt();
   }
 
   function submitText(text: string) { const t = text.trim(); if (!t || isBusy) return; setDraft(''); void sendMessage({ text: t }); }
@@ -618,7 +655,7 @@ export function GenieClient({
             ) : null}
             {voiceNote ? <p className="text-[11px] text-[var(--color-warn-ink)]" aria-live="polite">{voiceNote}</p> : null}
             <form onSubmit={onFormSubmit} className="flex items-center gap-1.5">
-              <button type="button" onClick={() => setVoiceLang((p) => (p === 'en-IN' ? 'hi-IN' : 'en-IN'))} title="Toggle voice language" className="hm-btn hm-btn--card fig min-h-[42px] shrink-0 px-2.5 text-xs">{voiceLang === 'en-IN' ? 'EN' : 'HI'}</button>
+              <button type="button" onClick={() => setVoiceLang((p) => (p === 'auto' ? 'en' : p === 'en' ? 'hi' : 'auto'))} title="Toggle voice language (Auto / EN / HI)" className="hm-btn hm-btn--card fig min-h-[42px] shrink-0 px-2.5 text-xs">{voiceLang.toUpperCase()}</button>
               <button type="button" onClick={toggleMic} aria-label={listening ? 'Stop voice input' : 'Start voice input'} className={`hm-btn min-h-[42px] shrink-0 px-2.5 ${listening ? 'hm-btn--coral' : 'hm-btn--card'}`}>
                 {listening ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
               </button>
