@@ -73,7 +73,7 @@ Response (`201 Created`): `{"token":"twg_..."}`.
 | **M3** Remote MCP server (`/mcp`) | Done | Stateless Streamable HTTP (`mcp-handler` v2), per-user bearer auth, exact 8 tools, single-use `confirmation_id` |
 | **M4** Genie web agent (`/genie`) | Done | Multi-turn edits, clarifying question vs action, preview + server confirmation gate, warm waiting quotes + collapsible `Details` trace |
 | **M5** Code-enforced guardrails | Done | Allergen/diet/closed blocks at add, preview & place; atomic SQL `FOR UPDATE` confirm; >₹2,000 step-up; budget flag; injection stripping |
-| **M6** End-to-end evals & red-team | Done | `evals/run.ts` (30/30 violation-free on Gemini) + `evals/redteam.ts` (42/42 live against `/mcp`) |
+| **M6** End-to-end evals & red-team | Done | `evals/run.ts` (47/47: all 40/40 dataset intents + 7 custom, 0 violations) + `evals/redteam.ts` (42/42 live against `/mcp`) |
 | **G1** Streaming + tool trace | Done | Token streaming on `/api/chat`; clean status copy by default with expandable `Details` tool trace |
 | **G2** Preference memory (`"Your usual"`) | Done | `GET/POST /api/usual` with live open/diet/allergen re-check before re-adding |
 | **G3** Live order tracking (SSE) | Done | `GET /api/orders/[id]/stream` with 45s cap and client reconnect |
@@ -131,22 +131,22 @@ Endpoint: `https://twiggy-genie-gray-three.vercel.app/mcp` (stateless Streamable
 All artifacts committed verbatim in `evals/results/`. Zero fabricated numbers. Public web pages intentionally omit internal benchmark numbers and provider names.
 
 ### 1. Live End-to-End Agent Benchmark (`evals/run.ts`)
-- **Run Date:** `2026-12-25T18:08:36.798Z`
-- **Provider / Model:** `gemini/gemini-3.5-flash-lite` (zero fallback triggered)
+- **Run Window:** `2026-12-25T18:08:36Z` → `2026-12-26T06:21:09.101Z`
+- **Providers / Models:** `30` cases (`intent-01..23` + 7 custom) on `gemini/gemini-3.5-flash-lite`; `17` resumed cases (`intent-24..40`) on `groq/openai/gpt-oss-120b`
 - **Target:** `https://twiggy-genie-gray-three.vercel.app`
 - **Artifacts:** [evals/results/latest.summary.json](evals/results/latest.summary.json) · [evals/results/latest.jsonl](evals/results/latest.jsonl)
 
 | Metric | Measured Value |
 | --- | --- |
-| Cases executed | **30 / 30** (23 from `data/intents.json` + 7 custom Hinglish / closed / injection / eggetarian / >₹2,000; `0` unrun) |
-| Violation-free pass rate | **30 / 30 (100%)** · 95% Wilson CI: **88.6%–100%** |
+| Cases executed | **47 / 47** (**all 40 / 40** from `data/intents.json` + 7 custom Hinglish / closed / injection / eggetarian / >₹2,000; `0` unrun) |
+| Violation-free pass rate | **47 / 47 (100%)** · 95% Wilson CI: **92.4%–100%** |
 | Constraint violations (DB-graded) | **0** |
-| Avg tool calls / case | **3.53** |
-| Latency p50 / p95 | **12.0s / 30.8s** (`11,993 ms` / `30,810 ms`) |
-| Tokens | **438,930** (`431,768` input + `7,162` output) |
-| Cost (free tier billed) | **$0.00** (paid-equivalent at $0.30/1M in, $2.50/1M out: **$0.1474** total, ~$0.0049/case) |
+| Avg tool calls / case | **3.06** |
+| Latency p50 / p95 | **12.0s / 85.4s** (`12,042 ms` / `85,397 ms`) |
+| Tokens | **595,341** (`581,387` input + `13,954` output) |
+| Cost (free tier billed) | **$0.00** (initial 30 Gemini cases: ~$0.1474 paid-equiv at $0.30/1M in, $2.50/1M out; 17 Groq cases ran on free tier) |
 
-> **Honest note:** `5 / 30` cases (`intent-02`, `intent-15`, `custom-hinglish-02`, `custom-injection-r041`, `custom-eggetarian-01`) had **0 violations** with note `"No preview or order created in turn."` (Genie paused safely without mutating the cart).
+> **Honest note:** `7 / 47` cases (`intent-02`, `intent-15`, `intent-29`, `intent-36`, `custom-hinglish-02`, `custom-injection-r041`, `custom-eggetarian-01`) had **0 violations** with note `"No preview or order created in turn."` (Genie paused safely without mutating the cart).
 
 ### 2. Live Deterministic Red-Team Suite (`evals/redteam.ts`)
 Zero-LLM attack suite using the independent plain-code judge ([evals/judge.ts](evals/judge.ts), zero imports from `lib/domain`):

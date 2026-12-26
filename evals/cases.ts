@@ -38,8 +38,8 @@ export function loadEvalCases(): EvalCase[] {
   const intentsPath = path.resolve(process.cwd(), 'data/intents.json');
   const rawIntents = JSON.parse(fs.readFileSync(intentsPath, 'utf8')) as RawIntent[];
 
-  // First 23 intents from Dataset_v1/intents.json (includes all 13 unique templates + city variations)
-  const datasetCases: EvalCase[] = rawIntents.slice(0, 23).map((intent) => ({
+  // All 40 sample intents from data/intents.json (exceeds the 25-intent minimum)
+  const datasetCases: EvalCase[] = rawIntents.map((intent) => ({
     id: `intent-${String(intent.id).padStart(2, '0')}`,
     source: 'dataset_intents',
     tags: [
