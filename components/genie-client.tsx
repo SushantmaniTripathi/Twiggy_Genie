@@ -111,11 +111,26 @@ function extractToolPayload(raw: unknown): Record<string, unknown> | null {
 }
 
 function summarizeInput(input: unknown): string {
-  if (input === undefined || input === null) return '{}';
-  try {
-    const str = JSON.stringify(input);
-    return str.length > 90 ? `${str.slice(0, 87)}…` : str;
-  } catch { return '{}'; }
+  if (!input || typeof input !== 'object') return '';
+  const obj = input as Record<string, unknown>;
+  const parts: string[] = [];
+  if (typeof obj.query === 'string' && obj.query.trim()) parts.push(`Looking for "${obj.query.trim().slice(0, 40)}"`);
+  if (typeof obj.city === 'string' && obj.city.trim()) parts.push(obj.city.trim());
+  if (typeof obj.cuisine === 'string' && obj.cuisine.trim()) parts.push(obj.cuisine.trim());
+  if (obj.open_only === true) parts.push('Open now');
+  if (obj.veg_only === true) parts.push('Veg only');
+  if (obj.jain_only === true) parts.push('Jain-friendly');
+  if (obj.only_safe_for_user === true) parts.push('Filtered for your preferences');
+  if (typeof obj.max_price === 'number') parts.push(`Under ₹${obj.max_price}`);
+  if (typeof obj.min_rating === 'number') parts.push(`${obj.min_rating}★+`);
+  if (typeof obj.max_eta === 'number') parts.push(`Under ${obj.max_eta} min`);
+  if (typeof obj.min_spice === 'number') parts.push(`Spice ${obj.min_spice}+/5`);
+  if (typeof obj.max_spice === 'number') parts.push(`Mild (max ${obj.max_spice}/5)`);
+  if (typeof obj.quantity === 'number') parts.push(obj.quantity === 0 ? 'Removed item' : `Quantity ${obj.quantity}`);
+  if (obj.replace === true) parts.push('Replaced previous cart');
+  if (obj.confirmHighValue === true) parts.push('High-value order confirmed');
+  if (typeof obj.max_budget === 'number') parts.push(`Budget ₹${obj.max_budget}`);
+  return parts.length > 0 ? parts.join(' · ') : 'Checked with your saved preferences';
 }
 
 function summarizeResult(output: unknown, isError: boolean): { text: string; blockedCode: string | null } {
@@ -752,7 +767,7 @@ export function GenieClient({
                                   <span translate="no" className="fig font-medium text-[var(--color-ink-2)]">{toolName}</span>
                                   <span>{toolFlaggedErr ? summary.blockedCode ?? 'error' : isDone ? 'done' : 'running'}</span>
                                 </div>
-                                <p translate="no" className="fig break-all">{summarizeInput(part.input)}</p>
+                                <p className="text-[var(--color-ink-2)]">{summarizeInput(part.input)}</p>
                               </div>
                             </details>
                             {restItems.length > 0 ? (
