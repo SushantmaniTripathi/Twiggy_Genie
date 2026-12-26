@@ -33,7 +33,6 @@ export default function RootLayout({
             <span>Twiggy Genie, 120 restaurants and 3,000 dishes across 6 cities</span>
             <div className="flex flex-wrap items-center gap-5">
               <Link href="/menu" className="text-[var(--color-ink-2)] underline decoration-[var(--color-rule-2)] underline-offset-4 hover:decoration-[var(--color-accent-2)]">Menu</Link>
-              <Link href="/evals" className="text-[var(--color-ink-2)] underline decoration-[var(--color-rule-2)] underline-offset-4 hover:decoration-[var(--color-accent-2)]">Evals</Link>
               <Link href="/credits" className="text-[var(--color-ink-2)] underline decoration-[var(--color-rule-2)] underline-offset-4 hover:decoration-[var(--color-accent-2)]">Image credits</Link>
             </div>
           </div>

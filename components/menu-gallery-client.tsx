@@ -195,13 +195,13 @@ export function MenuGalleryClient({
                 type="button"
                 disabled={addingId !== null}
                 onClick={() => addDishAndOpenGenie(actionErr.dish!, true)}
-                className="hm-btn hm-btn--ink inline-flex min-h-[36px] items-center gap-1.5 bg-[var(--color-safe-bg)] px-3 py-1.5 text-xs font-bold text-[var(--color-board-type)]"
+                className="hm-btn hm-btn--ink min-h-[36px] px-3 text-xs"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 Replace cart &amp; add
               </button>
             ) : (
-              <Link href="/genie" className="hm-btn hm-btn--ink inline-flex min-h-[36px] items-center bg-white px-3 py-1.5 text-xs font-bold text-[var(--color-board-type)]">
+              <Link href="/genie" className="hm-btn hm-btn--card min-h-[36px] px-3 text-xs">
                 Ask Genie for safe option
               </Link>
             )}
@@ -294,7 +294,7 @@ export function MenuGalleryClient({
                       type="button"
                       disabled={addingId !== null}
                       onClick={() => addDishAndOpenGenie(dish)}
-                      className={`hm-btn hm-btn--ink inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 px-3 text-xs font-bold text-[var(--color-board-type)] ${dish.restaurant_open ? 'bg-[var(--color-board)]' : 'bg-[var(--color-paper-2)]'}`}
+                      className={`hm-btn min-h-[38px] w-full px-3 text-xs ${dish.restaurant_open ? 'hm-btn--ink' : 'hm-btn--card'}`}
                     >
                       {isAdding ? (
                         <>
@@ -323,7 +323,7 @@ export function MenuGalleryClient({
           type="button"
           disabled={page <= 1 || loading}
           onClick={() => { setLoading(true); setPage((p) => Math.max(1, p - 1)); }}
-          className="hm-btn hm-btn--ink inline-flex min-h-[40px] items-center gap-1 bg-white px-4 text-sm font-bold text-[var(--color-board-type)]"
+          className="hm-btn hm-btn--card min-h-[40px] px-4 text-sm"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           Prev
@@ -333,7 +333,7 @@ export function MenuGalleryClient({
           type="button"
           disabled={!hasMore || loading}
           onClick={() => { setLoading(true); setPage((p) => p + 1); }}
-          className="hm-btn hm-btn--ink inline-flex min-h-[40px] items-center gap-1 bg-white px-4 text-sm font-bold text-[var(--color-board-type)]"
+          className="hm-btn hm-btn--card min-h-[40px] px-4 text-sm"
         >
           Next
           <ChevronRight className="h-4 w-4" aria-hidden="true" />

@@ -119,7 +119,7 @@ export function GroupHubClient({
           <button
             type="submit"
             disabled={busy || !restaurantId}
-            className="hm-btn hm-btn--ink inline-flex w-full items-center justify-center gap-2 bg-[var(--color-board)] px-4 py-2.5 text-sm font-bold text-[var(--color-board-type)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+            className="hm-btn hm-btn--ink inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 text-sm disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
           >
             {busy ? 'Creating…' : 'Create Shareable Link'}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

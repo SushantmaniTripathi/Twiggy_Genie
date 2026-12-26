@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BarChart3, LogOut, User, Users, UtensilsCrossed } from 'lucide-react';
+import { LogOut, User, Users, UtensilsCrossed } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/db/supabase-browser';
 
 export function AppNav({ email }: { email?: string | null }) {
@@ -40,10 +40,6 @@ export function AppNav({ email }: { email?: string | null }) {
           <Link href="/menu" className={navClass(pathname === '/menu')}>
             <UtensilsCrossed className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Menu</span>
-          </Link>
-          <Link href="/evals" className={navClass(pathname === '/evals')}>
-            <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Evals</span>
           </Link>
           {email ? (
             <>

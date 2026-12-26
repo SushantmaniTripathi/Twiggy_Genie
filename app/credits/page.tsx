@@ -83,7 +83,7 @@ export default async function CreditsPage() {
           </table>
         </div>
 
-        <Link href="/menu" className="hm-btn hm-btn--ink inline-flex items-center bg-[var(--color-board)] px-4 py-2 text-sm font-bold text-[var(--color-board-type)]">
+        <Link href="/menu" className="hm-btn hm-btn--ink inline-flex items-center px-4 py-2 text-sm">
           Back to Menu Gallery
         </Link>
       </main>

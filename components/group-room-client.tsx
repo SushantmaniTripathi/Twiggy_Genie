@@ -246,7 +246,7 @@ export function GroupRoomClient({
             <button
               type="button"
               onClick={copyShareLink}
-              className="hm-btn hm-btn--ink inline-flex min-h-[38px] items-center gap-1.5 bg-white px-3 py-1.5 text-xs font-bold text-[var(--color-board-type)]"
+              className="hm-btn hm-btn--card min-h-[38px] px-3 text-xs"
             >
               {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
               {copied ? 'Link Copied' : 'Copy Share Link'}
@@ -367,7 +367,7 @@ export function GroupRoomClient({
                     type="button"
                     disabled={itemBusy || !memberToken}
                     onClick={() => updateDish(dish.id, 1)}
-                    className="hm-btn hm-btn--ink inline-flex min-h-[36px] shrink-0 items-center gap-1 bg-[var(--color-paper-2)] px-3 py-1.5 font-bold text-[var(--color-board-type)]"
+                    className="hm-btn hm-btn--card min-h-[36px] shrink-0 px-3 text-xs"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     Add
@@ -449,7 +449,7 @@ export function GroupRoomClient({
                   type="button"
                   disabled={placing || group.total_paise === 0}
                   onClick={handlePreview}
-                  className="hm-btn hm-btn--ink w-full bg-[var(--color-board)] px-3 py-2.5 text-xs font-bold text-[var(--color-board-type)]"
+                  className="hm-btn hm-btn--ink w-full px-3 py-2.5 text-xs"
                 >
                   {placing ? 'Checking guardrails…' : 'Host: Preview & Check All'}
                 </button>
@@ -471,7 +471,7 @@ export function GroupRoomClient({
                     type="button"
                     disabled={placing || (preview.requires_high_value_confirmation && !hvChecked)}
                     onClick={handlePlace}
-                    className="hm-btn hm-btn--ink w-full bg-[var(--color-safe-bg)] px-3 py-2 font-bold text-[var(--color-board-type)]"
+                    className="hm-btn hm-btn--coral w-full px-3 py-2 text-xs"
                   >
                     {placing ? 'Placing…' : 'Confirm & Place Group Order'}
                   </button>
