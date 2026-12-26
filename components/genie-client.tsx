@@ -34,7 +34,7 @@ import {
   Trash2,
   Volume2,
   VolumeX,
-  Wrench,
+  ChevronDown,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { WeatherContext } from '@/lib/agent/weather';
@@ -128,6 +128,81 @@ function summarizeResult(output: unknown, isError: boolean): { text: string; blo
   if (typeof payload.item_count === 'number') return { text: `${payload.item_count} item(s), ₹${String(payload.total_rupees ?? 0)}`, blockedCode: null };
   if (typeof payload.status === 'string' && typeof payload.id === 'string') return { text: `Order ${payload.status}, ₹${String(payload.total_rupees ?? '')}`, blockedCode: null };
   return { text: isError ? 'Error' : 'Done', blockedCode: null };
+}
+
+const TOOL_LABELS: Record<string, { running: string; done: string; error: string }> = {
+  search_restaurants: {
+    running: 'Hunting down the best open kitchens for you…',
+    done: 'Found the best matching kitchens',
+    error: 'Could not search kitchens right now',
+  },
+  get_menu: {
+    running: 'Hand-picking safe, tasty dishes from the menu…',
+    done: 'Picked fresh options from the menu',
+    error: 'Could not load that menu',
+  },
+  add_to_cart: {
+    running: 'Tucking that into your basket…',
+    done: 'Updated your basket',
+    error: 'Could not add that item',
+  },
+  view_cart: {
+    running: 'Taking a quick peek at your basket…',
+    done: 'Checked your basket',
+    error: 'Could not load your basket',
+  },
+  preview_order: {
+    running: 'Double-checking every dish, budget, and total…',
+    done: 'Prepared your order summary',
+    error: 'Order summary needs attention',
+  },
+  place_order: {
+    running: 'Sending your order straight to the kitchen…',
+    done: 'Order sent to the kitchen',
+    error: 'Could not place the order',
+  },
+  track_order: {
+    running: 'Checking where your order is right now…',
+    done: 'Fetched live order status',
+    error: 'Could not track that order',
+  },
+  cancel_order: {
+    running: 'Updating your order with the kitchen…',
+    done: 'Order cancelled',
+    error: 'Could not cancel that order',
+  },
+};
+
+function getToolFriendlyLabel(toolName: string, isDone: boolean, isErr: boolean): string {
+  const copy = TOOL_LABELS[toolName];
+  if (!copy) return isErr ? 'Step needs attention' : isDone ? 'All set' : 'Working on the best options for you…';
+  if (isErr) return copy.error;
+  return isDone ? copy.done : copy.running;
+}
+
+const WAITING_QUOTES = [
+  'Searching the best options for you — good food takes a moment…',
+  'Checking open kitchens, spice levels, and delivery times…',
+  'Matching every dish carefully with your preferences…',
+  'Almost plated — picking the tastiest safe choices…',
+] as const;
+
+function WaitingQuotes() {
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setIdx((i) => (i + 1) % WAITING_QUOTES.length), 3500);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex items-center gap-2.5 rounded-[12px] border border-[var(--color-rule)] bg-[var(--color-cotton)] px-3.5 py-2.5 text-xs text-[var(--color-muted)]"
+    >
+      <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--color-paid-ink)]" aria-hidden="true" />
+      <span className="italic">{WAITING_QUOTES[idx]}</span>
+    </div>
+  );
 }
 
 const EMPTY_CART_CHIPS = [
@@ -645,17 +720,41 @@ export function GenieClient({
                         const dishItems = isDone && toolName === 'get_menu' && Array.isArray(payload?.dishes) ? (payload.dishes as DishCardItem[]) : [];
                         return (
                           <div key={part.toolCallId} className="space-y-2">
-                            <div className="rounded-[8px] border border-[var(--color-rule)] px-3 py-2 text-xs" style={{ backgroundColor: toolFlaggedErr ? 'var(--color-danger-bg)' : 'var(--color-paper)' }}>
-                              <div className="flex items-center justify-between gap-2">
-                                <span translate="no" className="fig inline-flex items-center gap-1.5 font-medium text-[var(--color-ink)]">
-                                  {toolFlaggedErr ? <ShieldAlert className="h-3.5 w-3.5 text-[var(--color-danger-ink)]" aria-hidden="true" /> : isDone ? <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-safe-ink)]" aria-hidden="true" /> : <Wrench className="h-3.5 w-3.5 text-[var(--color-muted)]" aria-hidden="true" />}
-                                  {toolName}
+                            <details
+                              className="group rounded-[10px] border border-[var(--color-rule)] px-3 py-2 text-xs"
+                              style={{ backgroundColor: toolFlaggedErr ? 'var(--color-danger-bg)' : 'var(--color-paper)' }}
+                            >
+                              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+                                <span className="flex min-w-0 items-center gap-2">
+                                  {toolFlaggedErr ? (
+                                    <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[var(--color-danger-ink)]" aria-hidden="true" />
+                                  ) : isDone ? (
+                                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--color-safe-ink)]" aria-hidden="true" />
+                                  ) : (
+                                    <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--color-paid-ink)]" aria-hidden="true" />
+                                  )}
+                                  <span className="min-w-0">
+                                    <span className="block truncate font-medium text-[var(--color-ink)]">
+                                      {getToolFriendlyLabel(toolName, isDone, toolFlaggedErr)}
+                                    </span>
+                                    {isDone || toolFlaggedErr ? (
+                                      <span className="block truncate text-[11px] text-[var(--color-muted)]">{summary.text}</span>
+                                    ) : null}
+                                  </span>
                                 </span>
-                                <span className="text-[11px] text-[var(--color-muted)]">{toolFlaggedErr ? summary.blockedCode ?? 'error' : isDone ? 'done' : 'running'}</span>
+                                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-[var(--color-muted)] group-hover:text-[var(--color-ink)]">
+                                  Details
+                                  <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
+                                </span>
+                              </summary>
+                              <div className="mt-2 space-y-1 border-t border-[var(--color-rule)] pt-2 text-[11px] text-[var(--color-muted)]">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span translate="no" className="fig font-medium text-[var(--color-ink-2)]">{toolName}</span>
+                                  <span>{toolFlaggedErr ? summary.blockedCode ?? 'error' : isDone ? 'done' : 'running'}</span>
+                                </div>
+                                <p translate="no" className="fig break-all">{summarizeInput(part.input)}</p>
                               </div>
-                              <p translate="no" className="fig mt-0.5 truncate text-[11px] text-[var(--color-muted)]">{summarizeInput(part.input)}</p>
-                              <p className="mt-0.5 text-[11px] text-[var(--color-ink-2)]">{summary.text}</p>
-                            </div>
+                            </details>
                             {restItems.length > 0 ? (
                               <RestaurantChoices restaurants={restItems} disabled={isBusy} onPick={(r) => submitText(`Show safe menu dishes from ${r.name} (${r.id})`)} />
                             ) : null}
@@ -671,7 +770,7 @@ export function GenieClient({
                 </div>
               ))
             )}
-            {isBusy ? <div role="status" aria-live="polite" className="flex items-center gap-2 text-xs text-[var(--color-muted)]"><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Genie is checking menus…</div> : null}
+            {isBusy ? <WaitingQuotes /> : null}
             {friendlyError ? <div role="alert" className="rounded-[10px] px-3.5 py-2.5 text-xs font-medium" style={{ backgroundColor: 'var(--color-warn-bg)', color: 'var(--color-warn-ink)' }}>{friendlyError}</div> : null}
           </div>
         </div>

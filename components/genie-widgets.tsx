@@ -41,7 +41,7 @@ export function RestaurantChoices({
           type="button"
           disabled={disabled || !rest.is_open}
           onClick={() => onPick(rest)}
-          className="hm-btn hm-btn--card min-h-[52px] w-full justify-between px-3 py-2 text-left text-xs"
+          className="hm-btn hm-btn--card min-h-[54px] w-full gap-3 px-3.5 py-2.5 text-left text-xs" style={{ justifyContent: 'space-between' }}
         >
           <span className="min-w-0">
             <span className="block truncate font-semibold text-[var(--color-ink)]">{rest.name}</span>
