@@ -77,3 +77,73 @@ export const FEATURED_DISHES = [
   { name: 'Prawn Curry', cuisine: 'Seafood', city: 'Chennai', diet: 'nonveg' },
   { name: 'Gulab Jamun', cuisine: 'Desserts', city: 'Pune', diet: 'veg' },
 ] as const;
+
+export function getDishVariantLabel(dishName: string): string | null {
+  const m = /\((Regular|Combo|Special|Large|Small|Mini|Family|Half|Full|Jain)\)\s*$/i.exec(dishName);
+  if (!m?.[1]) return null;
+  const raw = m[1].toLowerCase();
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
+function hashSeed(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+const FOCAL_POINTS = [
+  '50% 50%',
+  '28% 35%',
+  '72% 35%',
+  '30% 68%',
+  '70% 68%',
+  '50% 28%',
+  '50% 72%',
+  '25% 50%',
+  '75% 50%',
+] as const;
+
+const VARIANT_PRESETS: Record<string, { scale: number; brightness: number; contrast: number; saturate: number; hue: number; focalIdx: number }> = {
+  regular: { scale: 1.0, brightness: 1.0, contrast: 1.0, saturate: 1.0, hue: 0, focalIdx: 0 },
+  combo: { scale: 1.18, brightness: 1.03, contrast: 1.05, saturate: 1.08, hue: -4, focalIdx: 2 },
+  special: { scale: 1.24, brightness: 1.05, contrast: 1.07, saturate: 1.14, hue: 4, focalIdx: 3 },
+  large: { scale: 1.08, brightness: 0.98, contrast: 1.03, saturate: 1.04, hue: -6, focalIdx: 5 },
+  small: { scale: 1.3, brightness: 1.02, contrast: 1.02, saturate: 0.96, hue: 5, focalIdx: 6 },
+  mini: { scale: 1.3, brightness: 1.02, contrast: 1.02, saturate: 0.96, hue: 5, focalIdx: 6 },
+  family: { scale: 1.05, brightness: 1.04, contrast: 1.04, saturate: 1.06, hue: -3, focalIdx: 4 },
+  jain: { scale: 1.14, brightness: 1.06, contrast: 1.0, saturate: 1.05, hue: 6, focalIdx: 1 },
+};
+
+/**
+ * Deterministic visual framing & subtle culinary grade per dish/variant so
+ * side-by-side cards sharing a base dish photo (e.g. Regular vs Combo vs Special vs Large)
+ * look distinctly cropped and toned without fake assets or broken URLs.
+ */
+export function getDishImageStyle(
+  dishId: string,
+  dishName: string,
+): { objectPosition: string; transform: string; filter: string } {
+  const variant = getDishVariantLabel(dishName)?.toLowerCase() ?? 'base';
+  const preset = VARIANT_PRESETS[variant] ?? { scale: 1.1, brightness: 1.0, contrast: 1.02, saturate: 1.02, hue: 0, focalIdx: 0 };
+  const h = hashSeed(`${dishId}:${dishName}`);
+  const focalIdx = (preset.focalIdx + (h % FOCAL_POINTS.length)) % FOCAL_POINTS.length;
+  const scaleJitter = ((h >> 4) % 7) * 0.015;
+  const hueJitter = ((h >> 8) % 9) - 4;
+  const brightJitter = (((h >> 12) % 7) - 3) * 0.012;
+  const satJitter = (((h >> 16) % 7) - 3) * 0.02;
+
+  const scale = +(preset.scale + scaleJitter).toFixed(3);
+  const brightness = +(preset.brightness + brightJitter).toFixed(3);
+  const contrast = +preset.contrast.toFixed(3);
+  const saturate = +(preset.saturate + satJitter).toFixed(3);
+  const hue = preset.hue + hueJitter;
+
+  return {
+    objectPosition: FOCAL_POINTS[focalIdx] ?? '50% 50%',
+    transform: `scale(${scale})`,
+    filter: `brightness(${brightness}) contrast(${contrast}) saturate(${saturate}) hue-rotate(${hue}deg)`,
+  };
+}

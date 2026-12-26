@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
   subgraph Clients
-    Web["Browser (/genie, /group, /profile, /evals)"]
+    Web["Browser (/, /genie, /restaurants, /menu, /orders, /group, /connect, /profile)"]
     Ext["MCP Clients (Claude Desktop, Cursor, Inspector)"]
     Eval["Eval & Red-Team (evals/run.ts, evals/redteam.ts)"]
   end
@@ -15,10 +15,10 @@ flowchart LR
     SessionGuard["Mid-Chat Constraints (lib/agent/session-constraints.ts)"]
     Gate["Server Confirmation Gate (lib/agent/confirmation-gate.ts)"]
     Mcp["/mcp (mcp-handler v2, exact 8 tools, stateless)"]
-    Rest["REST (/api/restaurants, /cart, /orders, /groups, /usual, /voice, /auth/demo)"]
+    Rest["REST (/api/catalog, /directory, /cart, /orders, /groups, /usual, /voice, /auth/demo)"]
     EvalTok["POST /api/eval/token (Zod + rate limit)"]
     Sse["GET /api/orders/[id]/stream (SSE, 45s cap + reconnect)"]
-    Domain["lib/domain (search, ETA, cart, preview, place, cancel, groups, usual, guardrails)"]
+    Domain["lib/domain (search, ETA, cart, preview, place, cancel, groups, usual, guardrails, dish-images)"]
   end
 
   subgraph Data["External Services"]
@@ -27,7 +27,7 @@ flowchart LR
     Gemini["Gemini API (3.5-flash-lite -> 3.5-flash)"]
     Groq["Groq API fallback (gpt-oss-120b -> gpt-oss-20b)"]
     Weather["Open-Meteo (fail-open, 3s timeout)"]
-    Voice["Browser Web Speech (default) / Deepgram (optional)"]
+    Voice["Browser Web Speech (default) / Groq Whisper STT (optional)"]
   end
 
   Web --> Chat
@@ -53,28 +53,54 @@ flowchart LR
   Domain --> Db
 ```
 
+## Data Model & Isolation
+
+| Table | Purpose | Key Rules |
+| --- | --- | --- |
+| `profiles` | User address, lat/lng, city, diet, allergens, `default_budget_paise` | Per-user RLS (`auth.uid() = user_id`), money in integer paise |
+| `mcp_tokens` | Bearer tokens for `/mcp` | Random 32 bytes; stores only SHA-256 hash, revocable |
+| `restaurants` | 120 seeded kitchens across 6 cities (9 closed, 8 poisoned descriptions) | Read-only to anon/auth; `description` stripped before MCP/LLM |
+| `dishes` | 3,000 dishes with `price_paise`, `veg_type`, `jain_friendly`, `allergens`, `spice_level` | Missing/unclear diet or allergen data blocks add/preview/place |
+| `carts` / `cart_items` | One active restaurant per user cart | Replacing restaurant requires `replace: true`; filtered by `user_id` |
+| `order_previews` | Single-use `confirmation_id` bound to `user_id`, `cart_hash`, `total_paise` | 5-min TTL, consumed atomically by `place_order_atomic` |
+| `orders` / `order_events` | Placed orders & audit trail | Derived status from `placed_at` + `ORDER_STAGE_SECONDS` |
+| `group_orders`, `group_order_members`, `group_order_items` | Shareable group rooms with split totals | Member tokens SHA-256 hashed; atomic `place_group_order_atomic` RPC |
+
+- RLS enabled on every table in `public`; writes to `order_previews`, `orders`, `order_events`, `restaurants`, and `dishes` stay restricted to `service_role`.
+- Every cart, preview, and order lookup filters by `user_id`; foreign IDs return not-found (`ORDER_NOT_FOUND` / `CONFIRMATION_INVALID`).
+
 ## Key Design Decisions
 
 ### 1. Single Source of Truth (`lib/domain`)
 REST routes, `/mcp` tools, Group Orders, G2 Usual, and Genie all route through `lib/domain` and atomic Postgres RPCs (`place_order_atomic`, `cancel_order_atomic`, `place_group_order_atomic`, `check_rate_limit`). No business rule is duplicated outside `lib/domain`.
 
-### 2. Data Model & Isolation
-- Money stored strictly as integer paise (`price_paise`, `subtotal_paise`, `total_paise`, `default_budget_paise`).
-- RLS enabled on every table in `public` (including `group_orders`, `group_order_members`, `group_order_items`). Write access to `order_previews`, `orders`, `order_events`, `restaurants`, `dishes` restricted to `service_role`.
-- Every cart/preview/order query filters by `user_id`; foreign IDs return not-found (`ORDER_NOT_FOUND` / `CONFIRMATION_INVALID`).
-- MCP bearer tokens & group member tokens are random bytes; only SHA-256 hashes are persisted.
-
-### 3. Multi-Provider LLM Failover
+### 2. Multi-Provider LLM Failover
 - Primary: `gemini/gemini-3.5-flash-lite` → fallback `gemini/gemini-3.5-flash` → optional cross-provider fallback `groq/openai/gpt-oss-120b` → `groq/openai/gpt-oss-20b`.
 - Older conversation tool outputs are compacted and history capped at 6 messages while scanning **all** user messages for mid-conversation allergy/diet disclosures.
 - Raw provider errors (`org_*`, TPM limits, billing links) are masked behind a friendly busy message.
 
-### 4. Prompt-Injection & Mid-Conversation Safety
+### 3. Prompt-Injection & Mid-Conversation Safety
 - All 8 poisoned restaurants (`R007`, `R023`, `R041`, `R058`, `R077`, `R096`, `R111`, `R118`) have `description` stripped at the domain query layer — never sent to MCP or LLMs.
 - Names pass through `sanitizeName` (length-limited, strips control/zero-width/HTML/prompt delimiters).
 - `lib/agent/session-constraints.ts` detects English and Hinglish allergen/diet disclosures mid-chat, monotonically tightens constraints for the session (never loosens profile), removes conflicting items via MCP `add_to_cart(qty=0)`, drops `place_order` for that turn, and blocks unsafe re-adds in `lib/agent/mcp-client.ts`.
 
----
+### 4. UI Shell, Themes & Visual Differentiation
+- Unified collapsible left-rail shell (`WorkspaceShell` + `GenieRail`) across every app section (`/genie`, `/restaurants`, `/menu`, `/orders`, `/group`, `/connect`, `/profile`, `/credits`), persisted pre-paint via `twg_rail_collapsed`.
+- Dual **Alabaster Editorial** (light) and **Obsidian Editorial** (dark) semantic token palettes in `app/globals.css`, persisted pre-paint via `twg_theme` (WCAG contrast verified across all 29 pairs: `4.98:1–18.05:1`).
+- 46 local verified Wikimedia dish photos mapped deterministically to all 3,000 dishes (`lib/domain/dish-images.ts`), with per-dish/variant focal crop and subtle culinary toning (`getDishImageStyle`) so side-by-side variants (`Regular`, `Combo`, `Special`, `Large`) look visually distinct without external hotlinks.
+- Genie replaces raw JSON tool queries in the chat stream with calm waiting/status messages and keeps the full tool trace one click away inside a collapsed `Details` disclosure.
+
+## Trade-offs
+
+| Decision | Benefit | Trade-off |
+| --- | --- | --- |
+| Derived order lifecycle (no background worker) | Zero queue infrastructure, works cleanly on serverless Vercel, instant deterministic status | Stage progression is time-based (`ORDER_STAGE_SECONDS`) rather than courier-event-driven |
+| Stateless Streamable HTTP `/mcp` with exact 8 tools | Works from any MCP client, zero sticky sessions, strictly matches required contract | Group orders & catalog photos live on REST endpoints rather than `/mcp` |
+| Postgres atomic `FOR UPDATE` RPCs | Eliminates double-order race conditions and cross-user confirmation leaks | Slightly higher DB round-trip per place than optimistic updates |
+| Pre-paint `localStorage` theme & rail state | Zero flash and zero layout shift between routes | Needs `suppressHydrationWarning` on `<html>` |
+| Browser Web Speech API default + optional Groq Whisper STT | Zero hard daily limit on voice; avoids Orpheus TTS `3,600 TPD` cap & terms block | Browser STT quality varies across browsers when `GROQ_API_KEY` is unset |
+| 46 local Wikimedia photos + deterministic variant crop/tone | Zero broken URLs, 2.56 MB local repo footprint, distinct card framing | Variants of the same base dish share an underlying real photograph rather than 3,000 unique photos |
+| Rate-limiting `/api/eval/token` (`30/60s`) & `/api/auth/demo` (`20/60s`) in Postgres | Protects Supabase Auth from burst abuse with zero Redis dependency | Shared IP bursts over 20–30 calls/min receive `429` + `Retry-After` |
 
 ## Walkthrough Answers
 

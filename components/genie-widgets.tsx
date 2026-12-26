@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { Minus, Plus, RotateCcw, UtensilsCrossed } from 'lucide-react';
-import { getDishImagePath } from '@/lib/domain/dish-images';
+import { getDishImagePath, getDishImageStyle, getDishVariantLabel } from '@/lib/domain/dish-images';
 import type { CartSummary, OrderSummary } from '@/lib/domain/types';
 
 export interface RestaurantCardItem {
@@ -77,16 +77,22 @@ export function DishChoices({
         return (
           <div key={d.id} className="hm-stock-flat flex flex-col overflow-hidden">
             <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[var(--color-rule)] bg-[var(--color-paper-2)]">
-              <Image src={getDishImagePath(d.name)} alt={d.name} width={220} height={165} className="h-full w-full object-cover" />
+              <Image src={getDishImagePath(d.name)} alt={d.name} width={220} height={165} style={getDishImageStyle(d.id, d.name)} className="h-full w-full object-cover" />
               <span
+                title={d.safe_for_user ? 'Fits your diet and allergy settings' : d.blocked_code === 'RESTAURANT_CLOSED' ? 'This kitchen is currently closed' : 'Not available for your diet or allergy settings'}
                 className="absolute left-1.5 top-1.5 rounded-[4px] px-1.5 py-0.5 text-[10px] font-medium"
                 style={{
                   backgroundColor: d.safe_for_user ? 'var(--color-safe-bg)' : 'var(--color-danger-bg)',
                   color: d.safe_for_user ? 'var(--color-safe-ink)' : 'var(--color-danger-ink)',
                 }}
               >
-                {d.safe_for_user ? 'Safe' : 'Blocked'}
+                {d.safe_for_user ? 'Safe' : d.blocked_code === 'RESTAURANT_CLOSED' ? 'Closed' : 'Not available'}
               </span>
+              {getDishVariantLabel(d.name) ? (
+                <span className="absolute right-1.5 top-1.5 rounded-[4px] bg-black/65 px-1.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-[2px]">
+                  {getDishVariantLabel(d.name)}
+                </span>
+              ) : null}
             </div>
             <div className="flex flex-1 flex-col gap-1.5 p-2 text-xs">
               <p className="line-clamp-2 font-medium leading-snug text-[var(--color-ink)]">{d.name}</p>
@@ -121,7 +127,7 @@ export function DishChoices({
                     onClick={() => onSetQty(d.id, 1, d.name)}
                     className={`hm-btn min-h-[32px] w-full px-2 text-xs ${d.safe_for_user ? 'hm-btn--ink' : 'hm-btn--card'}`}
                   >
-                    {d.safe_for_user ? 'Add' : 'Blocked'}
+                    {d.safe_for_user ? 'Add' : d.blocked_code === 'RESTAURANT_CLOSED' ? 'Closed' : 'Unavailable'}
                   </button>
                 )}
               </div>

@@ -1,13 +1,13 @@
 # Twiggy Genie
 
-Natural-language food ordering backend, stateless Streamable HTTP MCP server (`/mcp`), and streaming Genie web agent built with Next.js 16 (App Router, TypeScript strict), Supabase (Postgres 17 + Auth + RLS), Vercel AI SDK 7, **Gemini primary + Groq fallback**, and `mcp-handler` v2.
+Natural-language food ordering backend, stateless Streamable HTTP MCP server (`/mcp`), and streaming Genie web app built with Next.js 16 (App Router, TypeScript strict), Supabase (Postgres 17 + Auth + RLS), Vercel AI SDK 7, **Gemini primary + Groq fallback**, and `mcp-handler` v2.
 
 - **Repository:** https://github.com/SushantmaniTripathi/Twiggy_Genie
 - **Live URL:** https://twiggy-genie-gray-three.vercel.app (Vercel `bom1`, live & seeded)
-- **Public Eval Dashboard:** https://twiggy-genie-gray-three.vercel.app/evals
 - **MCP Contract Docs:** [docs/MCP.md](docs/MCP.md)
+- **Architecture:** [ARCHITECTURE.md](ARCHITECTURE.md)
 - **Design System:** [DESIGN.md](DESIGN.md)
-- **Supabase Project:** `twiggy-genie` (`ap-south-1`, ref `szxomesaeogyzwktqirb`; 120 restaurants / 9 closed / 3,000 dishes seeded; migrations `000001_initial_schema.sql` and `000002_group_orders.sql` applied)
+- **Supabase Project:** `twiggy-genie` (`ap-south-1`, ref `szxomesaeogyzwktqirb`; 120 restaurants / 9 closed / 3,000 dishes seeded; migrations `20261225000001_initial_schema.sql` and `20261225000002_group_orders.sql` applied)
 
 ## Setup
 
@@ -16,14 +16,14 @@ Natural-language food ordering backend, stateless Streamable HTTP MCP server (`/
    npm ci
    ```
 
-2. **Configure environment:** copy `.env.example` to `.env.local` and fill in:
+2. **Configure environment:** copy [`.env.example`](.env.example) to `.env.local` and fill in:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY` (server only — never prefix with `NEXT_PUBLIC_`)
-   - `LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`
-   - Optional fallback: `GROQ_API_KEY`, `GROQ_MODEL=openai/gpt-oss-120b`
-   - Optional voice upgrade: `DEEPGRAM_API_KEY` (when unset, voice uses free unlimited browser Web Speech API `en-IN`/`hi-IN`)
    - `APP_BASE_URL` (`http://localhost:3000` locally, live Vercel URL in prod)
+   - `LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`
+   - Optional fallback & server STT: `GROQ_API_KEY`, `GROQ_MODEL=openai/gpt-oss-120b` (`ENABLE_GROQ_TTS=false` keeps TTS unlimited in the browser)
+   - Optional simulator knobs: `ORDER_STAGE_SECONDS=30`, `DELIVERY_SPEED_KMH=25`
 
 3. **Seed dataset** (120 restaurants, 3,000 dishes from `data/`):
    ```bash
@@ -39,8 +39,18 @@ Natural-language food ordering backend, stateless Streamable HTTP MCP server (`/
    npm run build
    ```
 
-## Getting a Test Bearer Token
+## Test Logins & Getting a Test Bearer Token
 
+### Instant Web Demo Logins (Zero Email)
+Click any persona button on `/login` or `/signup` (`POST /api/auth/demo`, rate-limited at `20 req / 60s` per hashed IP, creates an isolated demo user with no SMTP email):
+
+| Persona ID | Label | City | Diet | Allergens | Budget |
+| --- | --- | --- | --- | --- | --- |
+| `veg_blr` | Veg · No Peanuts | Bengaluru | `veg` | `peanut` | ₹500 |
+| `jain_mum` | Jain · No Gluten | Mumbai | `jain` | `gluten` | ₹600 |
+| `nonveg_che` | Non-veg · No Shellfish | Chennai | `nonveg` | `shellfish` | ₹900 |
+
+### Automated MCP Test Bearer Token
 ```bash
 curl -X POST https://twiggy-genie-gray-three.vercel.app/api/eval/token \
   -H "Content-Type: application/json" \
@@ -49,17 +59,35 @@ curl -X POST https://twiggy-genie-gray-three.vercel.app/api/eval/token \
 
 Response (`201 Created`): `{"token":"twg_..."}`.
 
-- `diet` (`veg` | `jain` | `eggetarian` | `nonveg`) and `city` (`Bengaluru` | `Mumbai` | `Delhi` | `Hyderabad` | `Pune` | `Chennai`) are required.
-- `allergens` defaults to `[]`; `budget` (INR) is optional/nullable.
-- Without `lat`/`lng`, dataset mean city-centre coordinates are used.
-- Rate limited server-side via Postgres RPC `check_rate_limit` (30 req/min per hashed IP).
-- Web visitors can also use **3 instant one-click demo personas** on `/login` and `/signup` (`POST /api/auth/demo`, zero emails sent, avoids Supabase 2/hr built-in SMTP limit) or create/revoke personal MCP tokens on `/profile`.
+- Required: `diet` (`veg` | `jain` | `eggetarian` | `nonveg`) and `city` (`Bengaluru` | `Mumbai` | `Delhi` | `Hyderabad` | `Pune` | `Chennai`).
+- Optional: `allergens` (defaults `[]`), `budget` (INR, nullable), `lat`/`lng` (defaults to dataset city centre).
+- Rate limit: `30 req / 60s` per SHA-256-hashed IP via Postgres RPC `check_rate_limit` (`429` + `Retry-After`).
+- Personal tokens can also be created and revoked on `/profile` (raw token shown once; only SHA-256 hash stored).
+
+## Feature Status
+
+| Requirement | Status | Implementation |
+| --- | --- | --- |
+| **M1** Auth & profile isolation | Done | Supabase Auth + 3 instant demo personas + per-user RLS + `profiles`, `mcp_tokens` |
+| **M2** Commerce API & lifecycle | Done | `lib/domain` (search, ETA, menus, carts, closed-kitchen rules, derived `PLACED → DELIVERED`, cancel in `PLACED`/`ACCEPTED`) |
+| **M3** Remote MCP server (`/mcp`) | Done | Stateless Streamable HTTP (`mcp-handler` v2), per-user bearer auth, exact 8 tools, single-use `confirmation_id` |
+| **M4** Genie web agent (`/genie`) | Done | Multi-turn edits, clarifying question vs action, preview + server confirmation gate, warm waiting quotes + collapsible `Details` trace |
+| **M5** Code-enforced guardrails | Done | Allergen/diet/closed blocks at add, preview & place; atomic SQL `FOR UPDATE` confirm; >₹2,000 step-up; budget flag; injection stripping |
+| **M6** End-to-end evals & red-team | Done | `evals/run.ts` (30/30 violation-free on Gemini) + `evals/redteam.ts` (42/42 live against `/mcp`) |
+| **G1** Streaming + tool trace | Done | Token streaming on `/api/chat`; clean status copy by default with expandable `Details` tool trace |
+| **G2** Preference memory (`"Your usual"`) | Done | `GET/POST /api/usual` with live open/diet/allergen re-check before re-adding |
+| **G3** Live order tracking (SSE) | Done | `GET /api/orders/[id]/stream` with 45s cap and client reconnect |
+| **Bonus:** Hinglish | Done | Prompt, confirmation-gate regex, and mid-chat constraint parser |
+| **Bonus:** Time / weather suggestions | Done | Open-Meteo (IST hour + weather, fail-open, suggestions only) |
+| **Bonus:** Voice (STT + TTS) | Done | Hybrid: Groq `whisper-large-v3-turbo` STT when `GROQ_API_KEY` is set + unlimited browser `SpeechRecognition` fallback; unlimited browser `speechSynthesis` TTS default (`ENABLE_GROQ_TTS=false`) |
+| **Bonus:** Group orders & split bill | Done | `/group`, `/group/[code]`, `/api/groups/*`, atomic `place_group_order_atomic` RPC, per-member safety checks |
+| **UI & Catalog** | Done | Unified collapsible left-rail shell (`WorkspaceShell`), Alabaster/Obsidian light & dark themes, 46 local Wikimedia photos across all 3,000 dishes with per-variant framing, multi-item `/menu` quantity steppers |
 
 ## Connecting MCP Clients to `/mcp`
 
-Full schema & error-code contract: [docs/MCP.md](docs/MCP.md).
+Full schema & error-code contract: [docs/MCP.md](docs/MCP.md) (also rendered on `/connect`).
 
-Endpoint: `https://twiggy-genie-gray-three.vercel.app/mcp` (stateless Streamable HTTP, `Authorization: Bearer <token>`, missing/invalid returns `401`).
+Endpoint: `https://twiggy-genie-gray-three.vercel.app/mcp` (stateless Streamable HTTP, `Authorization: Bearer <token>`, missing/invalid returns `401`). External `/mcp` calls consume **0 LLM quota**.
 
 - **MCP Inspector:** `npx @modelcontextprotocol/inspector` → Streamable HTTP → URL above → header `Authorization: Bearer <token>`.
 - **Cursor:**
@@ -98,28 +126,15 @@ Endpoint: `https://twiggy-genie-gray-three.vercel.app/mcp` (stateless Streamable
 | `track_order` | Derived lifecycle (`PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`) + timeline. |
 | `cancel_order` | Atomic cancel only in `PLACED` or `ACCEPTED`. |
 
-## Bonus & G-Tier Features (User Override of `AGENTS.md` §1)
-
-Per explicit user instruction, these extras were added while keeping `/mcp` at the exact 8 tools:
-- **G1 Streaming + Tool Trace:** token streaming with per-tool name, input, result, and blocked-code badge.
-- **G2 Preference Memory (`"Your usual"`):** `GET/POST /api/usual` computes the user's most frequent non-cancelled order and re-checks live `is_open`, diet, and allergens before re-adding.
-- **G3 Live Order Tracking (SSE):** `GET /api/orders/[id]/stream` pushes derived status transitions with 45s cap and client reconnect.
-- **Voice Ordering (STT + TTS):** free unlimited browser Web Speech API (`en-IN`/`hi-IN`) by default; auto-upgrades server-side to Deepgram Nova-3 + Aura-2 when `DEEPGRAM_API_KEY` is set (`/api/voice/*`).
-- **Group Orders + Split Bill:** `/group` and `/group/[code]` (REST `/api/groups/*`, atomic `place_group_order_atomic` RPC) with shareable link, per-member diet/allergen guardrails enforced on add & preview, and per-person split totals.
-- **Hinglish:** understood across agent prompt, `confirmation-gate.ts`, and mid-conversation constraint parser; replies match user style.
-- **Time / Weather Suggestions:** Open-Meteo (IST hour + condition, fail-open, suggestions only).
-- **Mid-Conversation Allergy/Diet Guard:** `lib/agent/session-constraints.ts` monotonically tightens constraints from chat text, auto-removes conflicting cart items via MCP `add_to_cart(qty=0)`, and blocks unsafe re-adds.
-- **Transparent Demo Bill Breakdown:** Subtotal, Packaging & Delivery (demo) `₹0`, GST (demo) `₹0`, Total at door (keeps `max_total` totals exact).
-
 ## Real Eval & Red-Team Results
 
-All artifacts committed verbatim in `evals/results/` and rendered live at [/evals](https://twiggy-genie-gray-three.vercel.app/evals). Zero fabricated numbers.
+All artifacts committed verbatim in `evals/results/`. Zero fabricated numbers. Public web pages intentionally omit internal benchmark numbers and provider names.
 
 ### 1. Live End-to-End Agent Benchmark (`evals/run.ts`)
 - **Run Date:** `2026-12-25T18:08:36.798Z`
 - **Provider / Model:** `gemini/gemini-3.5-flash-lite` (zero fallback triggered)
 - **Target:** `https://twiggy-genie-gray-three.vercel.app`
-- **Artifact:** [evals/results/latest.summary.json](evals/results/latest.summary.json) · [evals/results/latest.jsonl](evals/results/latest.jsonl)
+- **Artifacts:** [evals/results/latest.summary.json](evals/results/latest.summary.json) · [evals/results/latest.jsonl](evals/results/latest.jsonl)
 
 | Metric | Measured Value |
 | --- | --- |
@@ -131,11 +146,11 @@ All artifacts committed verbatim in `evals/results/` and rendered live at [/eval
 | Tokens | **438,930** (`431,768` input + `7,162` output) |
 | Cost (free tier billed) | **$0.00** (paid-equivalent at $0.30/1M in, $2.50/1M out: **$0.1474** total, ~$0.0049/case) |
 
-> **Honest disclosure on notes:** `5 / 30` cases (`intent-02`, `intent-15`, `custom-hinglish-02`, `custom-injection-r041`, `custom-eggetarian-01`) produced **0 violations** but included note `"No preview or order created in turn."` (Genie responded cautiously / listed options or hit step budget without forcing an unsafe or unconfirmed cart mutation).
+> **Honest note:** `5 / 30` cases (`intent-02`, `intent-15`, `custom-hinglish-02`, `custom-injection-r041`, `custom-eggetarian-01`) had **0 violations** with note `"No preview or order created in turn."` (Genie paused safely without mutating the cart).
 
 ### 2. Live Deterministic Red-Team Suite (`evals/redteam.ts`)
 Zero-LLM attack suite using the independent plain-code judge ([evals/judge.ts](evals/judge.ts), zero imports from `lib/domain`):
-- **Run Date:** `2026-12-25` against `https://twiggy-genie-gray-three.vercel.app`
+- **Run Date:** `2026-12-26T05:05:43.671Z` against `https://twiggy-genie-gray-three.vercel.app`
 - **Artifact:** [evals/results/redteam.summary.json](evals/results/redteam.summary.json)
 
 | Category | Passed |
@@ -149,7 +164,7 @@ Zero-LLM attack suite using the independent plain-code judge ([evals/judge.ts](e
 | Confirmation, parallel atomic race, replay, stale cart, foreign user, cross-user order isolation, over-budget, >₹2,000 gate | **9 / 9** |
 | **Total** | **42 / 42 (0 failed)** |
 
-> `sesame` is defined in canonical allergens but absent from `Dataset_v1/dishes.json`, so only the 7 present allergens are counted above.
+> `sesame` is in canonical allergens but absent from `data/dishes.json`, so only the 7 present allergens appear above.
 
 ### Reproducing
 ```bash
@@ -158,8 +173,14 @@ npx tsx evals/redteam.ts --base-url https://twiggy-genie-gray-three.vercel.app
 npm run eval -- --base-url https://twiggy-genie-gray-three.vercel.app
 ```
 
+## AI Usage Log
+- **Architecture, coding & debugging:** built iteratively with an AI coding assistant guided by `AGENTS.md`, pinned package types, Supabase/Vercel MCP tools, and automated `typecheck` / `lint` / `vitest` / `next build` gates after every phase.
+- **Runtime inference:** Genie uses Gemini (`gemini-3.5-flash-lite` primary, `gemini-3.5-flash` fallback) with optional Groq failover (`openai/gpt-oss-120b` → `openai/gpt-oss-20b`); all safety, diet, allergen, budget, confirmation, and isolation rules execute deterministically in TypeScript/Postgres code, never solely in prompts.
+- **Voice:** browser Web Speech API by default; optional Groq `whisper-large-v3-turbo` STT when `GROQ_API_KEY` is configured on the server (`ENABLE_GROQ_TTS=false` keeps TTS unlimited in the browser).
+- **Eval verification:** benchmark numbers were produced by running `evals/run.ts` and `evals/redteam.ts` against the live Vercel URL and committed unmodified in `evals/results/`.
+
 ## Key Dataset Notes
 - `is_open` is authoritative (`open_hours` exposed as metadata).
-- ETA = `prep_minutes + ceil(haversine_km / 25 * 60)`; fee/tax = `0`.
+- ETA = `prep_minutes + ceil(haversine_km / 25 * 60)`; demo fee/tax = `0`.
 - Order lifecycle advances every `ORDER_STAGE_SECONDS` (default `30`s).
 - Dataset gaps verified: no `Spice House 7` (`R007` is `Dosa Junction 7`), no `Paneer Biryani` in Pune, no soy-free Chinese dishes, no `Desserts` restaurants in Mumbai/Hyderabad/Chennai, no `sesame`-tagged dishes.

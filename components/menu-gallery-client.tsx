@@ -18,6 +18,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { CITIES } from '@/lib/domain/constants';
+import { getDishImageStyle, getDishVariantLabel } from '@/lib/domain/dish-images';
 import type { CartSummary } from '@/lib/domain/types';
 
 interface CatalogDish {
@@ -298,13 +299,17 @@ export function MenuGalleryClient({
             return (
               <article key={dish.id} className="hm-stock flex flex-col overflow-hidden">
                 <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[var(--color-rule)] bg-[var(--color-paper-2)]">
-                  <Image src={dish.image_url} alt={dish.name} width={480} height={360} className="h-full w-full object-cover" />
+                  <Image src={dish.image_url} alt={dish.name} width={480} height={360} style={getDishImageStyle(dish.id, dish.name)} className="h-full w-full object-cover transition-transform duration-300" />
                   <span className="absolute left-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize" style={badgeStyle}>
                     {dish.jain_friendly ? 'Jain' : dish.veg_type ?? 'unknown'}
                   </span>
                   {!dish.restaurant_open ? (
                     <span className="absolute right-2.5 top-2.5 rounded-full bg-[var(--color-board)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-board-type)]">
                       Closed
+                    </span>
+                  ) : getDishVariantLabel(dish.name) ? (
+                    <span className="absolute right-2.5 top-2.5 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-[2px]">
+                      {getDishVariantLabel(dish.name)}
                     </span>
                   ) : null}
                 </div>
@@ -368,7 +373,7 @@ export function MenuGalleryClient({
                             Add to cart
                           </>
                         ) : (
-                          'Closed (check guardrail)'
+                          'Closed'
                         )}
                       </button>
                     )}

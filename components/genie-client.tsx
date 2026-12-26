@@ -38,7 +38,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { WeatherContext } from '@/lib/agent/weather';
-import { getDishImagePath } from '@/lib/domain/dish-images';
+import { getDishImagePath, getDishImageStyle } from '@/lib/domain/dish-images';
 import type {
   CartSummary,
   OrderSummary,
@@ -894,7 +894,7 @@ export function GenieClient({
                   {cart.items.map((item) => (
                     <li key={item.dish_id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <Image src={getDishImagePath(item.name)} alt={item.name} width={48} height={36} className="h-9 w-12 shrink-0 rounded-[8px] border border-[var(--color-rule)] object-cover" />
+                        <span className="h-9 w-12 shrink-0 overflow-hidden rounded-[8px] border border-[var(--color-rule)] bg-[var(--color-paper-2)]"><Image src={getDishImagePath(item.name)} alt={item.name} width={48} height={36} style={getDishImageStyle(item.dish_id, item.name)} className="h-full w-full object-cover" /></span>
                         <div className="min-w-0">
                           <p className="truncate font-medium text-[var(--color-ink)]">{item.name}</p>
                           <p className="fig text-[var(--color-muted)]">₹{item.unit_price_rupees} each</p>

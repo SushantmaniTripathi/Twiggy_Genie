@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Check, Copy, Plus, ShieldAlert, Trash2, Users } from 'lucide-react';
 import { CANONICAL_ALLERGENS, DIETS, type Diet } from '@/lib/domain/constants';
-import { getDishImagePath } from '@/lib/domain/dish-images';
+import { getDishImagePath, getDishImageStyle } from '@/lib/domain/dish-images';
 import type { GroupOrderView } from '@/lib/domain/groups';
 
 interface DishOption {
@@ -347,13 +347,16 @@ export function GroupRoomClient({
               {menu.map((dish) => (
                 <li key={dish.id} className="flex items-center justify-between gap-3 py-3 text-xs">
                   <div className="flex min-w-0 items-center gap-3">
-                    <Image
-                      src={dish.image_url ?? getDishImagePath(dish.name)}
-                      alt={dish.name}
-                      width={64}
-                      height={48}
-                      className="h-12 w-16 shrink-0 border border-[var(--color-rule)] object-cover"
-                    />
+                    <div className="h-12 w-16 shrink-0 overflow-hidden rounded-[8px] border border-[var(--color-rule)] bg-[var(--color-paper-2)]">
+                      <Image
+                        src={dish.image_url ?? getDishImagePath(dish.name)}
+                        style={getDishImageStyle(dish.id, dish.name)}
+                        alt={dish.name}
+                        width={64}
+                        height={48}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-[var(--color-ink)]">{dish.name}</p>
                       <p className="fig text-[11px] font-medium tabular-nums text-[var(--color-muted)]">
