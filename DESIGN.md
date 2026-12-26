@@ -1,15 +1,22 @@
-# DESIGN.md — Twiggy Genie (Hallmark Coral)
+# DESIGN.md — Twiggy Genie (Culinary Editorial)
 
-System applied from `nutlope/hallmark` v2.0.0 — theme **Coral** (`deal: manual`, `genre: modern-minimal`, `scope: app`). Replaced Neo-Brutalist heavy ink boxes and yellow bars.
+Original warm culinary editorial design system — crisp, calm, appetizing, zero AI slop.
 
-## Material & Palette
-- **Desk ground:** `--color-desk` (`oklch(94.3% 0.008 64)`) with procedural felt grain (`public/textures/felt.svg`) and left daylight radial.
-- **Cotton stock:** `--color-cotton` (`oklch(98.8% 0.0045 80)`) with cotton grain (`public/textures/cotton.svg`), soft lit top-left edge, shade bottom-right, cast falling right.
-- **Ink:** `--color-ink` (`oklch(21% 0.012 38)`) and `--color-muted` (`oklch(47% 0.013 45)`).
-- **One pressed coral accent:** `--color-paid` (`oklch(55.5% 0.15 33)`), `--color-focus` (`oklch(54% 0.17 30)`).
-- **Typography:** `General Sans` (400, 500, 600) throughout + `Geist Mono` (`tabular-nums`) for prices, IDs, and tool traces.
+## Palette
+- **Canvas:** `#FBF9F5` (warm alabaster)
+- **Sidebar Linen:** `#F4F0E8`
+- **Cards:** `#FFFFFF` with `1px solid #E6DFD2` hairline & soft ambient shadow
+- **Primary Ink:** `#1C1917` (deep espresso charcoal)
+- **Deep Cardamom Forest (Primary Anchor):** `#163C32`
+- **Spiced Terracotta (Action Accent):** `#B84321`
+- **Safety / Preferences Mint:** `#ECF7F1` with `#15573C` text
 
-## Controls & Motion
-- Letterpress card buttons (`.hm-btn--card`, `.hm-btn--ink`, `.hm-btn--coral`), `8px` radius, subtle hover lift and active press.
-- Groove switchers (`.hm-groove`) for 2-tab choices (`Live cart` / `Order history`).
-- Sentence-case labels, no tracked eyebrows, no blur gradients, `overflow-x: clip` on `html`/`body`, `prefers-reduced-motion: reduce` honored.
+## Typography
+- **Display:** `Fraunces` (warm editorial serif, roman 500–600)
+- **UI & Body:** `Plus Jakarta Sans` (400–700)
+- **Figures / IDs / Traces:** `JetBrains Mono` (`tabular-nums`)
+
+## Layout
+- `/genie`: 3-pane full-viewport desktop workspace — left navigation rail (`220px`), center fixed-height scrollable chat desk with emerald/photo welcome banner and 2×2 action cards, right pinned live cart + order history switcher + bottom mint safety preferences summary.
+- `/login` & `/signup`: full-bleed split-screen with real Indian food photography on the left and spacious warm-cream form + 3 one-click demo personas on the right.
+- Public & utility sections (`/restaurants`, `/menu`, `/orders`, `/group`, `/connect`, `/profile`, `/credits`) share the same warm linen/porcelain header and tokens.

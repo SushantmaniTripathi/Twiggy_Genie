@@ -1,51 +1,42 @@
-/* hallmark: v2.0.0 · genre: modern-minimal · theme: coral (deal: manual) · scope: app · signature: live cotton cart + interactive dish ordering desk */
-/* critique: Removed Neo-Brutalist heavy ink boxes/yellow bars; moved to warm cotton stationery, single left daylight, letterpress controls, and Geist Mono figures. */
 @import 'tailwindcss';
 
 :root {
-  --color-paper: oklch(97% 0.006 55);
-  --color-paper-2: oklch(94.5% 0.007 55);
-  --color-paper-3: oklch(91.5% 0.009 55);
-  --color-ink: oklch(21% 0.012 38);
-  --color-ink-2: oklch(29% 0.013 40);
-  --color-muted: oklch(47% 0.013 45);
-  --color-rule: oklch(87% 0.009 55);
-  --color-rule-2: oklch(81% 0.011 55);
-  --color-accent: oklch(74% 0.125 30);
-  --color-accent-ink: oklch(21% 0.012 38);
-  --color-accent-2: oklch(54% 0.165 29);
-  --color-focus: oklch(54% 0.17 30);
-  --color-cotton: oklch(98.8% 0.0045 80);
-  --color-desk: oklch(94.3% 0.008 64);
-  --color-print: oklch(23% 0.012 38);
-  --color-board: oklch(22% 0.011 40);
-  --color-board-type: oklch(96.5% 0.006 70);
-  --color-paid: oklch(55.5% 0.15 33);
-  --color-safe-bg: oklch(95% 0.032 155);
-  --color-safe-ink: oklch(30% 0.08 155);
-  --color-danger-bg: oklch(95% 0.032 25);
-  --color-danger-ink: oklch(36% 0.14 25);
-  --color-warn-bg: oklch(96% 0.035 78);
-  --color-warn-ink: oklch(34% 0.09 65);
-  --tex-cotton: url('/textures/cotton.svg');
-  --tex-desk: url('/textures/felt.svg');
-  --shade: 32% 0.03 50;
-  --lit: 100% 0.005 80;
-  --deep: 7% 0.01 40;
-  --font-display: 'General Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-display);
-  --font-outlier: 'Geist Mono', ui-monospace, monospace;
-  --radius-card: 10px;
-  --radius-input: 6px;
-  --radius-stock: 8px;
+  --color-paper: #fbf9f5;
+  --color-rail: #f4f0e8;
+  --color-paper-2: #ede7db;
+  --color-paper-3: #e3dbcc;
+  --color-cotton: #ffffff;
+  --color-desk: #f7f3ec;
+  --color-ink: #1c1917;
+  --color-ink-2: #342f2a;
+  --color-muted: #665f56;
+  --color-rule: #e6dfd2;
+  --color-rule-2: #d3cab9;
+  --color-board: #163c32;
+  --color-board-type: #f7f4ee;
+  --color-print: #1c1917;
+  --color-accent: #f3c8b2;
+  --color-accent-ink: #1c1917;
+  --color-accent-2: #9e3719;
+  --color-paid: #b84321;
+  --color-focus: #b84321;
+  --color-safe-bg: #ecf7f1;
+  --color-safe-ink: #15573c;
+  --color-danger-bg: #fef1ee;
+  --color-danger-ink: #8f2314;
+  --color-warn-bg: #fdf5e4;
+  --color-warn-ink: #6e480a;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: 'JetBrains Mono', ui-monospace, monospace;
+  --radius-card: 14px;
+  --radius-stock: 12px;
+  --radius-input: 10px;
   --radius-pill: 999px;
-  --edge-stock: inset 0 1px 0 oklch(var(--lit) / 0.92), inset 0 -1px 0 oklch(var(--shade) / 0.08), 0 0 0 0.5px oklch(var(--shade) / 0.2), 0 1px 0 oklch(var(--shade) / 0.1);
-  --cast-stock: 6px 5px 12px -6px oklch(var(--shade) / 0.26);
-  --cast-stock-lift: 10px 9px 18px -8px oklch(var(--shade) / 0.28);
-  --press-groove: inset 1px 1.5px 2px oklch(var(--shade) / 0.16), inset -1px -1px 0 oklch(var(--lit) / 0.92), 0 0 0 0.5px oklch(var(--shade) / 0.18);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --dur-short: 140ms;
-  --tracking-display: -0.03em;
+  --shadow-soft: 0 1px 2px rgba(28, 25, 23, 0.04), 0 4px 14px -6px rgba(28, 25, 23, 0.07);
+  --shadow-lift: 0 4px 18px -6px rgba(28, 25, 23, 0.14);
 }
 
 html, body {
@@ -56,8 +47,9 @@ html, body {
 }
 
 h1, h2, h3 {
+  font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   overflow-wrap: break-word;
   min-width: 0;
   text-wrap: balance;
@@ -72,89 +64,91 @@ button, a {
   outline-offset: 2px;
 }
 
-/* Hallmark Coral stationery surfaces */
 .hm-desk {
-  background-color: var(--color-desk);
-  background-image: radial-gradient(85% 120% at 0% 25%, var(--color-cotton), transparent 62%), var(--tex-desk);
+  background-color: var(--color-paper);
 }
 
 .hm-stock {
   background-color: var(--color-cotton);
-  background-image: linear-gradient(105deg, var(--color-cotton), transparent 45%), var(--tex-cotton);
-  color: var(--color-print);
-  border-radius: var(--radius-stock);
-  box-shadow: var(--edge-stock), var(--cast-stock);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-soft);
 }
 
 .hm-stock-flat {
   background-color: var(--color-cotton);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-stock);
-  color: var(--color-print);
+  color: var(--color-ink);
 }
 
 .hm-board {
   background-color: var(--color-board);
   color: var(--color-board-type);
   border-radius: var(--radius-card);
-  box-shadow: var(--cast-stock);
+  box-shadow: var(--shadow-soft);
 }
 
 .hm-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   min-height: 40px;
-  padding: 0 0.9rem;
-  border: 0;
-  border-radius: var(--radius-stock);
+  padding: 0 0.95rem;
+  border-radius: var(--radius-input);
+  font-family: var(--font-body);
   font-weight: 500;
   cursor: pointer;
-  transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+  transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
 }
 
 .hm-btn--card {
   background-color: var(--color-cotton);
-  background-image: var(--tex-cotton);
-  color: var(--color-print);
-  text-shadow: 0.5px 0.75px 0 var(--color-cotton);
-  box-shadow: var(--edge-stock), var(--cast-stock);
+  border: 1px solid var(--color-rule-2);
+  color: var(--color-ink);
+}
+
+.hm-btn--card:hover:not(:disabled) {
+  background-color: var(--color-paper-2);
+  border-color: var(--color-rule-2);
 }
 
 .hm-btn--ink {
   background-color: var(--color-board);
+  border: 1px solid var(--color-board);
   color: var(--color-board-type);
-  text-shadow: 0 -0.75px 0 var(--color-ink);
-  box-shadow: var(--cast-stock);
+}
+
+.hm-btn--ink:hover:not(:disabled) {
+  background-color: #1e4f42;
 }
 
 .hm-btn--coral {
   background-color: var(--color-paid);
-  color: var(--color-cotton);
-  box-shadow: var(--cast-stock);
+  border: 1px solid var(--color-paid);
+  color: #ffffff;
 }
 
-.hm-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: var(--edge-stock), var(--cast-stock-lift);
+.hm-btn--coral:hover:not(:disabled) {
+  background-color: #9e3719;
 }
 
 .hm-btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.98);
 }
 
 .hm-btn:disabled {
-  opacity: 0.52;
+  opacity: 0.5;
   cursor: not-allowed;
-  transform: none;
 }
 
 .hm-groove {
-  background-color: var(--color-paper-2);
+  background-color: var(--color-rail);
+  border: 1px solid var(--color-rule);
   border-radius: 10px;
   padding: 3px;
-  box-shadow: var(--press-groove);
 }
 
 .hm-groove-item {
@@ -167,35 +161,30 @@ button, a {
 
 .hm-groove-item[data-active='true'] {
   background-color: var(--color-cotton);
-  color: var(--color-print);
-  box-shadow: var(--edge-stock);
+  color: var(--color-ink);
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
 }
 
 .hm-input {
   background-color: var(--color-cotton);
   border: 1px solid var(--color-rule-2);
   border-radius: var(--radius-input);
-  color: var(--color-print);
-  transition: border-color var(--dur-short) var(--ease-out);
+  color: var(--color-ink);
+  transition: border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
 }
 
 .hm-input:focus {
   border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px rgba(184, 67, 33, 0.12);
 }
 
 .hm-tag {
-  border: 1px solid var(--color-rule-2);
-  border-radius: var(--radius-input);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
   background-color: var(--color-cotton);
   color: var(--color-ink-2);
   font-size: 0.75rem;
   font-weight: 500;
-}
-
-.hm-stamp {
-  color: var(--color-paid);
-  font-weight: 600;
-  letter-spacing: -0.01em;
 }
 
 .fig {
@@ -204,13 +193,6 @@ button, a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hm-btn,
-  .hm-groove-item,
-  .hm-input {
-    transition: none;
-  }
-  .hm-btn:hover:not(:disabled),
-  .hm-btn:active:not(:disabled) {
-    transform: none;
-  }
+  .hm-btn, .hm-groove-item, .hm-input { transition: none; }
+  .hm-btn:active:not(:disabled) { transform: none; }
 }

@@ -9,8 +9,14 @@ import {
   type UIMessage,
 } from 'ai';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   AlertTriangle,
+  ArrowRight,
+  Bike,
+  Clock,
+  Flame,
+  MapPin,
   CheckCircle2,
   CloudRain,
   Loader2,
@@ -47,6 +53,7 @@ import {
   type DishCardItem,
   type RestaurantCardItem,
 } from './genie-widgets';
+import { GenieRail } from './genie-rail';
 import { OrderTracker } from './order-tracker';
 
 function renderInline(text: string) {
@@ -138,11 +145,13 @@ const ACTIVE_CART_CHIPS = [
 
 
 export function GenieClient({
+  userEmail,
   profile,
   initialCart,
   initialOrders,
   addedDishName,
 }: {
+  userEmail?: string | null;
   profile: ProfileRecord;
   initialCart: CartSummary;
   initialOrders: OrderSummary[];
@@ -528,68 +537,100 @@ export function GenieClient({
     : null;
 
   const quickChips = cart.item_count > 0 ? ACTIVE_CART_CHIPS : EMPTY_CART_CHIPS;
+  const budgetLabel = profile.default_budget_paise ? `₹${Math.round(profile.default_budget_paise / 100)} budget` : 'No budget cap';
+  const allergyLabel = profile.allergens.length > 0 ? `No ${profile.allergens.join(', ')}` : 'No allergies set';
+  const heroDishImg = profile.diet === 'veg' || profile.diet === 'jain' ? '/dishes/masala-dosa.jpg' : '/dishes/hyderabadi-chicken-biryani.jpg';
+
+  const starterCards = [
+    { label: 'Find masala dosa', icon: Clock, action: () => submitText('Find masala dosa near me') },
+    { label: 'Something spicy under ₹300', icon: Flame, action: () => submitText('Show spicy dishes under ₹300') },
+    { label: 'A meal in 30 minutes', icon: Bike, action: () => submitText('Suggest a meal that arrives in 30 minutes') },
+    usual && usual.all_safe
+      ? { label: `Get my usual (₹${usual.total_rupees})`, icon: RotateCcw, action: () => void reorderUsual() }
+      : { label: 'Jain gluten-free options', icon: ShieldCheck, action: () => submitText('Find a Jain gluten-free meal near me') },
+  ];
 
   return (
-    <div className="hm-desk">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-4 sm:px-6 lg:h-[calc(100dvh-3.5rem)] lg:grid-cols-[minmax(0,1fr)_390px] lg:overflow-hidden">
-        {/* Left: Fixed-height chat desk — ONLY the inner message list scrolls */}
-        <section className="hm-stock flex h-[calc(100dvh-5.5rem)] min-h-[520px] flex-col overflow-hidden lg:h-full">
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--color-rule)] px-4 py-3">
-            <div className="min-w-0">
-              <h1 className="text-base font-semibold text-[var(--color-ink)]">Genie assistant</h1>
-              <p className="fig truncate text-xs text-[var(--color-muted)]">
-                {profile.city}, {profile.diet}{profile.allergens.length > 0 ? `, no ${profile.allergens.join(', ')}` : ''}{profile.default_budget_paise ? `, budget ₹${Math.round(profile.default_budget_paise / 100)}` : ''}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="hm-tag inline-flex items-center gap-1 px-2 py-0.5 text-[11px]" style={{ backgroundColor: 'var(--color-safe-bg)', color: 'var(--color-safe-ink)', borderColor: 'transparent' }}>
-                <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                Guardrails active
-              </span>
-              {weather ? (
-                <span className="hm-tag inline-flex items-center gap-1 px-2 py-0.5 text-[11px]">
-                  <CloudRain className="h-3 w-3" aria-hidden="true" />
-                  {weather.temperatureC}°C, {weather.mealSlot}
-                </span>
-              ) : null}
-              {messages.length > 0 ? (
-                <button type="button" onClick={startNewChat} className="hm-btn hm-btn--card min-h-[30px] px-2.5 text-xs">
-                  <SquarePen className="h-3.5 w-3.5" aria-hidden="true" />
-                  New chat
-                </button>
-              ) : null}
-            </div>
-          </div>
+    <div className="flex min-h-[100dvh] flex-col bg-[var(--color-paper)] lg:h-[100dvh] lg:flex-row lg:overflow-hidden">
+      <GenieRail userEmail={userEmail} />
 
-          <div ref={messagesPaneRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
+      {/* Center: Fixed-height chat desk */}
+      <section className="flex h-[calc(100dvh-3.5rem)] min-h-[520px] min-w-0 flex-1 flex-col overflow-hidden bg-[var(--color-paper)] lg:h-full">
+        <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[var(--color-rule)] bg-[var(--color-paper)] px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Link href="/profile" className="hm-tag inline-flex items-center gap-1.5 px-3 py-1 text-xs hover:bg-[var(--color-paper-2)]">
+              <MapPin className="h-3.5 w-3.5 text-[var(--color-paid)]" aria-hidden="true" />
+              <span className="truncate font-medium text-[var(--color-ink)]">{profile.city}</span>
+            </Link>
+            <span className="hidden items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium sm:inline-flex" style={{ backgroundColor: 'var(--color-safe-bg)', color: 'var(--color-safe-ink)' }}>
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Guardrails active
+            </span>
+          </div>
+          {messages.length > 0 ? (
+            <button type="button" onClick={startNewChat} className="inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-xs font-medium text-[var(--color-paid)] transition-colors hover:bg-[var(--color-paper-2)]">
+              <SquarePen className="h-3.5 w-3.5" aria-hidden="true" />
+              New chat
+            </button>
+          ) : (
+            <Link href="/menu" className="text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-ink)]">
+              Browse menu
+            </Link>
+          )}
+        </div>
+
+        <div ref={messagesPaneRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+          <div className="mx-auto max-w-3xl space-y-4">
             {messages.length === 0 ? (
-              <div className="flex min-h-full flex-col items-start justify-center gap-4 py-6">
-                <div>
-                  <p className="text-2xl font-semibold tracking-tight text-[var(--color-ink)]">What would you like to eat?</p>
-                  <p className="mt-1 max-w-lg text-sm text-[var(--color-muted)]">
-                    Tap an option below, click any dish card to adjust quantity, or type or speak in English or Hinglish.
-                  </p>
-                  {weather ? <p className="mt-2 text-xs text-[var(--color-muted)]">{weather.suggestionHint}</p> : null}
+              <div className="space-y-6 pt-2">
+                {/* Original deep cardamom forest + real verified food photo welcome card */}
+                <div className="hm-board grid overflow-hidden sm:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
+                  <div className="flex flex-col justify-center gap-2.5 p-6 sm:p-8">
+                    <h1 className="text-3xl font-semibold leading-[1.08] tracking-tight text-[var(--color-board-type)] sm:text-4xl">
+                      What sounds good right now?
+                    </h1>
+                    <p className="max-w-sm text-sm leading-relaxed text-[#d7dfd9]">
+                      English or Hinglish, checked against your diet and allergies before anything enters your cart.
+                    </p>
+                  </div>
+                  <div className="relative min-h-[160px] w-full overflow-hidden border-t border-white/10 sm:min-h-full sm:border-l sm:border-t-0">
+                    <Image src={heroDishImg} alt="Fresh Indian dish" width={480} height={360} className="h-full w-full object-cover" />
+                  </div>
                 </div>
-                {usual && usual.all_safe ? (
-                  <button type="button" disabled={usualBusy} onClick={reorderUsual} className="hm-btn hm-btn--card min-h-[42px] px-3.5 text-xs">
-                    <Image src={getDishImagePath(usual.items[0]?.name ?? 'Masala Dosa')} alt={usual.items[0]?.name ?? 'Usual'} width={32} height={24} className="h-6 w-8 rounded-[4px] border border-[var(--color-rule)] object-cover" />
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    {usualBusy ? 'Adding usual…' : `Your usual: ${usual.restaurant_name} (₹${usual.total_rupees})`}
-                  </button>
+
+                {weather ? (
+                  <p className="inline-flex items-center gap-2 text-xs font-medium text-[var(--color-muted)]">
+                    <CloudRain className="h-4 w-4 text-[var(--color-paid)]" aria-hidden="true" />
+                    <span className="text-[var(--color-ink)]">{weather.mealSlot} in {profile.city}, {weather.temperatureC}°C</span>
+                    <span>— {weather.suggestionHint}</span>
+                  </p>
                 ) : null}
-                <div className="flex flex-wrap gap-2">
-                  {EMPTY_CART_CHIPS.map((prompt) => (
-                    <button key={prompt} type="button" onClick={() => submitText(prompt)} className="hm-btn hm-btn--card min-h-[38px] px-3 text-xs">
-                      {prompt}
-                    </button>
-                  ))}
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {starterCards.map((card) => {
+                    const Icon = card.icon;
+                    return (
+                      <button
+                        key={card.label}
+                        type="button"
+                        disabled={isBusy || usualBusy}
+                        onClick={card.action}
+                        className="hm-stock group flex min-h-[58px] items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-rule-2)] hover:bg-[var(--color-desk)]"
+                      >
+                        <span className="flex min-w-0 items-center gap-3">
+                          <Icon className="h-4 w-4 shrink-0 text-[var(--color-paid)]" aria-hidden="true" />
+                          <span className="truncate">{card.label}</span>
+                        </span>
+                        <ArrowRight className="h-4 w-4 shrink-0 text-[var(--color-muted)] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             ) : (
               messages.map((msg) => (
                 <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[92%] space-y-2 rounded-[10px] px-4 py-2.5 text-sm ${msg.role === 'user' ? 'bg-[var(--color-board)] text-[var(--color-board-type)]' : 'border border-[var(--color-rule)] bg-[var(--color-paper)] text-[var(--color-ink)]'}`}>
+                  <div className={`max-w-[92%] space-y-2 rounded-[14px] px-4 py-3 text-sm ${msg.role === 'user' ? 'bg-[var(--color-board)] text-[var(--color-board-type)]' : 'hm-stock-flat text-[var(--color-ink)]'}`}>
                     {msg.parts.map((part, idx) => {
                       if (isTextUIPart(part)) return <FormattedMessageText key={idx} text={part.text} isUser={msg.role === 'user'} />;
                       if (isToolUIPart(part)) {
@@ -603,8 +644,8 @@ export function GenieClient({
                         const restItems = isDone && toolName === 'search_restaurants' && Array.isArray(payload?.restaurants) ? (payload.restaurants as RestaurantCardItem[]) : [];
                         const dishItems = isDone && toolName === 'get_menu' && Array.isArray(payload?.dishes) ? (payload.dishes as DishCardItem[]) : [];
                         return (
-                          <div key={part.toolCallId} className="space-y-1.5">
-                            <div className="rounded-[6px] border border-[var(--color-rule)] px-2.5 py-1.5 text-xs" style={{ backgroundColor: toolFlaggedErr ? 'var(--color-danger-bg)' : 'var(--color-cotton)' }}>
+                          <div key={part.toolCallId} className="space-y-2">
+                            <div className="rounded-[8px] border border-[var(--color-rule)] px-3 py-2 text-xs" style={{ backgroundColor: toolFlaggedErr ? 'var(--color-danger-bg)' : 'var(--color-paper)' }}>
                               <div className="flex items-center justify-between gap-2">
                                 <span translate="no" className="fig inline-flex items-center gap-1.5 font-medium text-[var(--color-ink)]">
                                   {toolFlaggedErr ? <ShieldAlert className="h-3.5 w-3.5 text-[var(--color-danger-ink)]" aria-hidden="true" /> : isDone ? <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-safe-ink)]" aria-hidden="true" /> : <Wrench className="h-3.5 w-3.5 text-[var(--color-muted)]" aria-hidden="true" />}
@@ -616,19 +657,10 @@ export function GenieClient({
                               <p className="mt-0.5 text-[11px] text-[var(--color-ink-2)]">{summary.text}</p>
                             </div>
                             {restItems.length > 0 ? (
-                              <RestaurantChoices
-                                restaurants={restItems}
-                                disabled={isBusy}
-                                onPick={(r) => submitText(`Show safe menu dishes from ${r.name} (${r.id})`)}
-                              />
+                              <RestaurantChoices restaurants={restItems} disabled={isBusy} onPick={(r) => submitText(`Show safe menu dishes from ${r.name} (${r.id})`)} />
                             ) : null}
                             {dishItems.length > 0 ? (
-                              <DishChoices
-                                dishes={dishItems}
-                                cart={cart}
-                                busy={cartBusy}
-                                onSetQty={(dishId, qty) => { void setDishQty(dishId, qty); }}
-                              />
+                              <DishChoices dishes={dishItems} cart={cart} busy={cartBusy} onSetQty={(dishId, qty) => { void setDishQty(dishId, qty); }} />
                             ) : null}
                           </div>
                         );
@@ -639,150 +671,206 @@ export function GenieClient({
                 </div>
               ))
             )}
-            {isBusy ? <div role="status" aria-live="polite" className="flex items-center gap-2 text-xs text-[var(--color-muted)]"><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Genie is thinking…</div> : null}
-            {friendlyError ? <div role="alert" className="rounded-[6px] px-3 py-2 text-xs font-medium" style={{ backgroundColor: 'var(--color-warn-bg)', color: 'var(--color-warn-ink)' }}>{friendlyError}</div> : null}
+            {isBusy ? <div role="status" aria-live="polite" className="flex items-center gap-2 text-xs text-[var(--color-muted)]"><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Genie is checking menus…</div> : null}
+            {friendlyError ? <div role="alert" className="rounded-[10px] px-3.5 py-2.5 text-xs font-medium" style={{ backgroundColor: 'var(--color-warn-bg)', color: 'var(--color-warn-ink)' }}>{friendlyError}</div> : null}
           </div>
+        </div>
 
-          <div className="shrink-0 space-y-2 border-t border-[var(--color-rule)] bg-[var(--color-paper)] px-3 py-2.5">
+        {/* Bottom pill composer + quiet voice controls */}
+        <div className="shrink-0 border-t border-[var(--color-rule)] bg-[var(--color-paper)] px-4 py-3 sm:px-6">
+          <div className="mx-auto max-w-3xl space-y-2">
             {messages.length > 0 ? (
               <div className="flex gap-1.5 overflow-x-auto pb-0.5">
                 {quickChips.map((chip) => (
-                  <button key={chip} type="button" disabled={isBusy} onClick={() => chip === 'Preview my order' && cart.item_count > 0 ? void handleLocalPreview() : submitText(chip)} className="hm-btn hm-btn--card min-h-[30px] shrink-0 px-2.5 text-xs">
+                  <button key={chip} type="button" disabled={isBusy} onClick={() => chip === 'Preview my order' && cart.item_count > 0 ? void handleLocalPreview() : submitText(chip)} className="hm-btn hm-btn--card min-h-[30px] shrink-0 rounded-full px-3 text-xs">
                     {chip}
                   </button>
                 ))}
               </div>
             ) : null}
             {voiceNote ? <p className="text-[11px] text-[var(--color-warn-ink)]" aria-live="polite">{voiceNote}</p> : null}
-            <form onSubmit={onFormSubmit} className="flex items-center gap-1.5">
-              <button type="button" onClick={() => setVoiceLang((p) => (p === 'auto' ? 'en' : p === 'en' ? 'hi' : 'auto'))} title="Toggle voice language (Auto / EN / HI)" className="hm-btn hm-btn--card fig min-h-[42px] shrink-0 px-2.5 text-xs">{voiceLang.toUpperCase()}</button>
-              <button type="button" onClick={toggleMic} aria-label={listening ? 'Stop voice input' : 'Start voice input'} className={`hm-btn min-h-[42px] shrink-0 px-2.5 ${listening ? 'hm-btn--coral' : 'hm-btn--card'}`}>
+            <form onSubmit={onFormSubmit} className="flex items-center gap-2 rounded-[16px] border border-[var(--color-rule-2)] bg-white p-1.5 shadow-xs focus-within:border-[var(--color-focus)] focus-within:ring-2 focus-within:ring-[var(--color-focus)]/15">
+              <label htmlFor="genie-input" className="sr-only">Message Genie</label>
+              <input
+                id="genie-input"
+                name="message"
+                type="text"
+                autoComplete="off"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder="Tell Genie what you're hungry for…"
+                className="min-h-[40px] min-w-0 flex-1 bg-transparent px-3 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={toggleMic}
+                aria-label={listening ? 'Stop voice input' : 'Start voice input'}
+                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] transition-colors ${listening ? 'bg-[var(--color-paid)] text-white' : 'text-[var(--color-muted)] hover:bg-[var(--color-paper-2)] hover:text-[var(--color-ink)]'}`}
+              >
                 {listening ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
               </button>
-              <button type="button" onClick={() => setSpeakReplies((p) => !p)} aria-pressed={speakReplies} aria-label={speakReplies ? 'Mute spoken replies' : 'Read replies aloud'} className={`hm-btn min-h-[42px] shrink-0 px-2.5 ${speakReplies ? 'hm-btn--ink' : 'hm-btn--card'}`}>
-                {speakReplies ? <Volume2 className="h-4 w-4" aria-hidden="true" /> : <VolumeX className="h-4 w-4" aria-hidden="true" />}
-              </button>
-              <label htmlFor="genie-input" className="sr-only">Message Genie</label>
-              <input id="genie-input" name="message" type="text" autoComplete="off" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask for spicy veg under ₹300, or tap dishes above…" className="hm-input min-h-[42px] min-w-0 flex-1 px-3 text-sm" />
               {isBusy ? (
-                <button type="button" onClick={stop} className="hm-btn hm-btn--card min-h-[42px] shrink-0 px-4 text-sm">Stop</button>
+                <button type="button" onClick={stop} className="hm-btn hm-btn--card min-h-[40px] shrink-0 px-3.5 text-xs">Stop</button>
               ) : (
-                <button type="submit" disabled={!draft.trim()} className="hm-btn hm-btn--ink min-h-[42px] shrink-0 px-4 text-sm" aria-label="Send message">
-                  <Send className="h-4 w-4" aria-hidden="true" /><span className="hidden sm:inline">Send</span>
+                <button
+                  type="submit"
+                  disabled={!draft.trim()}
+                  aria-label="Send message"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--color-paid)] text-white transition-colors hover:bg-[#9e3719] disabled:opacity-45"
+                >
+                  <Send className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
             </form>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[var(--color-muted)]">
+              <div className="flex items-center gap-3">
+                <button type="button" onClick={() => setSpeakReplies((p) => !p)} aria-pressed={speakReplies} className="inline-flex items-center gap-1 hover:text-[var(--color-ink)]">
+                  {speakReplies ? <Volume2 className="h-3.5 w-3.5 text-[var(--color-safe-ink)]" aria-hidden="true" /> : <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />}
+                  {speakReplies ? 'Voice on' : 'Voice off'}
+                </button>
+                <button type="button" onClick={() => setVoiceLang((p) => (p === 'auto' ? 'en' : p === 'en' ? 'hi' : 'auto'))} className="hover:text-[var(--color-ink)]">
+                  {voiceLang === 'auto' ? 'Auto language' : voiceLang === 'en' ? 'English (IN)' : 'Hindi (IN)'}
+                </button>
+              </div>
+              <span>Weather by Open-Meteo</span>
+            </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Right: Groove switcher (Live cart / Order history) with internal scroll */}
-        <aside className="flex min-h-0 flex-col gap-3 lg:h-full lg:overflow-hidden">
-          <div className="hm-groove grid shrink-0 grid-cols-2" role="tablist" aria-label="Cart and history">
-            <button type="button" role="tab" aria-selected={sidebarTab === 'cart'} data-active={sidebarTab === 'cart'} onClick={() => setSidebarTab('cart')} className="hm-groove-item py-2">
-              Live cart ({cart.item_count})
+      {/* Right: Pinned Live Cart + Order History + Mint Safety Preferences */}
+      <aside className="flex shrink-0 flex-col border-t border-[var(--color-rule)] bg-white lg:h-full lg:w-[348px] lg:border-l lg:border-t-0">
+        <div className="shrink-0 space-y-3 border-b border-[var(--color-rule)] px-4 py-3.5">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--color-ink)]">
+              <ShoppingBag className="h-4 w-4 text-[var(--color-paid)]" aria-hidden="true" />
+              Your cart
+            </h2>
+            <span className="fig text-xs text-[var(--color-muted)]">{cart.item_count} item(s)</span>
+          </div>
+          <div className="hm-groove grid grid-cols-2" role="tablist" aria-label="Cart and history">
+            <button type="button" role="tab" aria-selected={sidebarTab === 'cart'} data-active={sidebarTab === 'cart'} onClick={() => setSidebarTab('cart')} className="hm-groove-item py-1.5">
+              Cart ({cart.item_count})
             </button>
-            <button type="button" role="tab" aria-selected={sidebarTab === 'history'} data-active={sidebarTab === 'history'} onClick={() => { setSidebarTab('history'); void refreshOrders(); }} className="hm-groove-item py-2">
-              Order history ({orders.length})
+            <button type="button" role="tab" aria-selected={sidebarTab === 'history'} data-active={sidebarTab === 'history'} onClick={() => { setSidebarTab('history'); void refreshOrders(); }} className="hm-groove-item py-1.5">
+              History ({orders.length})
             </button>
           </div>
+        </div>
 
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pb-2">
-            {sidebarTab === 'cart' ? (
-              <div className="hm-stock p-4">
-                <div className="flex items-center justify-between border-b border-[var(--color-rule)] pb-2.5">
-                  <div className="flex items-center gap-2"><ShoppingBag className="h-4 w-4 text-[var(--color-paid)]" aria-hidden="true" /><h2 className="text-sm font-semibold text-[var(--color-ink)]">Live cart</h2></div>
-                  <span className="fig text-xs text-[var(--color-muted)]">{cart.item_count} item(s)</span>
-                </div>
-                {addedDishName ? <p role="status" className="mt-2.5 rounded-[6px] px-2.5 py-1.5 text-xs font-medium" style={{ backgroundColor: 'var(--color-safe-bg)', color: 'var(--color-safe-ink)' }}>Added {addedDishName}. Adjust quantity or preview below.</p> : null}
-                {cart.restaurant ? <p className="mt-2 text-xs text-[var(--color-ink-2)]">{cart.restaurant.name}, ETA {cart.restaurant.eta_minutes} min{!cart.restaurant.is_open ? ' (closed)' : ''}</p> : null}
-                {cart.safety_issues.length > 0 ? <div role="alert" className="mt-2.5 space-y-1 rounded-[6px] p-2.5 text-xs" style={{ backgroundColor: 'var(--color-danger-bg)', color: 'var(--color-danger-ink)' }}>{cart.safety_issues.map((i) => <p key={i.dish_id}><strong>{i.code}:</strong> {i.message}</p>)}</div> : null}
-                {cartError ? (
-                  <div role="alert" className="mt-2.5 space-y-2 rounded-[6px] p-2.5 text-xs" style={{ backgroundColor: cartError.code === 'DIFFERENT_RESTAURANT' ? 'var(--color-warn-bg)' : 'var(--color-danger-bg)', color: cartError.code === 'DIFFERENT_RESTAURANT' ? 'var(--color-warn-ink)' : 'var(--color-danger-ink)' }}>
-                    <p>{cartError.code ? <strong>{cartError.code}: </strong> : null}{cartError.message}</p>
-                    {cartError.code === 'DIFFERENT_RESTAURANT' && cartError.dishId ? (
-                      <button type="button" disabled={cartBusy} onClick={() => void setDishQty(cartError.dishId!, cartError.qty ?? 1, true)} className="hm-btn hm-btn--ink min-h-[32px] px-2.5 text-xs">
-                        <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                        Replace cart &amp; add
-                      </button>
-                    ) : null}
-                  </div>
-                ) : null}
-
-                {cart.items.length === 0 ? (
-                  <p className="py-6 text-center text-xs text-[var(--color-muted)]">Your cart is empty. Pick dishes from Genie or the Menu gallery.</p>
-                ) : (
-                  <ul className="mt-3 divide-y divide-[var(--color-rule)]">
-                    {cart.items.map((item) => (
-                      <li key={item.dish_id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <Image src={getDishImagePath(item.name)} alt={item.name} width={48} height={36} className="h-9 w-12 shrink-0 rounded-[5px] border border-[var(--color-rule)] object-cover" />
-                          <div className="min-w-0">
-                            <p className="truncate font-medium text-[var(--color-ink)]">{item.name}</p>
-                            <p className="fig text-[var(--color-muted)]">₹{item.unit_price_rupees} each</p>
-                          </div>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-1">
-                          <button type="button" disabled={cartBusy} aria-label={`Decrease ${item.name}`} onClick={() => void setDishQty(item.dish_id, item.quantity - 1)} className="inline-flex h-7 w-7 items-center justify-center rounded-[5px] border border-[var(--color-rule-2)] bg-[var(--color-cotton)] hover:bg-[var(--color-paper-2)] disabled:opacity-50">{item.quantity === 1 ? <Trash2 className="h-3 w-3 text-[var(--color-danger-ink)]" aria-hidden="true" /> : <Minus className="h-3 w-3" aria-hidden="true" />}</button>
-                          <span className="fig w-5 text-center font-medium">{item.quantity}</span>
-                          <button type="button" disabled={cartBusy} aria-label={`Increase ${item.name}`} onClick={() => void setDishQty(item.dish_id, item.quantity + 1)} className="inline-flex h-7 w-7 items-center justify-center rounded-[5px] border border-[var(--color-rule-2)] bg-[var(--color-cotton)] hover:bg-[var(--color-paper-2)] disabled:opacity-50"><Plus className="h-3 w-3" aria-hidden="true" /></button>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {cart.items.length > 0 ? (
-                  <div className="fig mt-3 space-y-1 border-t border-[var(--color-rule)] pt-3 text-xs text-[var(--color-muted)]">
-                    <div className="flex justify-between"><span>Subtotal</span><span>₹{cart.subtotal_rupees}</span></div>
-                    <div className="flex justify-between"><span>Packaging &amp; delivery (demo)</span><span>₹0</span></div>
-                    <div className="flex justify-between"><span>GST (demo)</span><span>₹0</span></div>
-                    <div className="flex items-center justify-between pt-1 text-sm font-semibold text-[var(--color-ink)]"><span>Total at door</span><span>₹{cart.total_rupees}</span></div>
-                  </div>
-                ) : null}
-
-                {cart.items.length > 0 && !pendingPreview ? (
-                  <button type="button" disabled={localPreviewBusy || cartBusy} onClick={() => void handleLocalPreview()} className="hm-btn hm-btn--ink mt-4 w-full text-xs">
-                    {localPreviewBusy ? 'Checking guardrails…' : 'Preview & confirm order'}
-                  </button>
-                ) : null}
-
-                {pendingPreview ? (
-                  <div className="mt-4 space-y-2 rounded-[8px] border border-[var(--color-rule-2)] p-3 text-xs" style={{ backgroundColor: 'var(--color-paper)' }}>
-                    <div className="flex items-center justify-between">
-                      <p className="font-semibold text-[var(--color-ink)]">Ready to confirm</p>
-                      <span className="fig font-semibold text-[var(--color-ink)]">₹{pendingPreview.total_rupees}</span>
-                    </div>
-                    <p translate="no" className="fig text-[11px] text-[var(--color-muted)]">{pendingPreview.confirmation_id.slice(0, 20)}…</p>
-                    {pendingPreview.over_budget ? <p className="flex items-start gap-1 text-[var(--color-warn-ink)]"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />Over your budget of ₹{pendingPreview.budget_rupees}.</p> : null}
-                    {pendingPreview.requires_high_value_confirmation ? (
-                      <label className="flex items-start gap-2 text-[var(--color-danger-ink)]"><input type="checkbox" checked={hvChecked} onChange={(e) => setHvApprovalForId(e.target.checked ? pendingPreview.confirmation_id : null)} className="mt-0.5" /><span>I explicitly approve this order above ₹2,000.</span></label>
-                    ) : null}
-                    <button type="button" disabled={isBusy || placeBusy || (pendingPreview.requires_high_value_confirmation && !hvChecked)} onClick={() => void confirmPendingOrder()} className="hm-btn hm-btn--coral w-full text-xs">
-                      {placeBusy ? 'Placing order…' : 'Confirm & place order'}
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
+          {sidebarTab === 'cart' ? (
+            <>
+              {addedDishName ? <p role="status" className="rounded-[10px] px-3 py-2 text-xs font-medium" style={{ backgroundColor: 'var(--color-safe-bg)', color: 'var(--color-safe-ink)' }}>Added {addedDishName}. Adjust quantity or preview below.</p> : null}
+              {cart.restaurant ? <p className="text-xs font-medium text-[var(--color-ink-2)]">{cart.restaurant.name} — ETA {cart.restaurant.eta_minutes} min{!cart.restaurant.is_open ? ' (closed)' : ''}</p> : null}
+              {cart.safety_issues.length > 0 ? <div role="alert" className="space-y-1 rounded-[10px] p-2.5 text-xs" style={{ backgroundColor: 'var(--color-danger-bg)', color: 'var(--color-danger-ink)' }}>{cart.safety_issues.map((i) => <p key={i.dish_id}><strong>{i.code}:</strong> {i.message}</p>)}</div> : null}
+              {cartError ? (
+                <div role="alert" className="space-y-2 rounded-[10px] p-3 text-xs" style={{ backgroundColor: cartError.code === 'DIFFERENT_RESTAURANT' ? 'var(--color-warn-bg)' : 'var(--color-danger-bg)', color: cartError.code === 'DIFFERENT_RESTAURANT' ? 'var(--color-warn-ink)' : 'var(--color-danger-ink)' }}>
+                  <p>{cartError.code ? <strong>{cartError.code}: </strong> : null}{cartError.message}</p>
+                  {cartError.code === 'DIFFERENT_RESTAURANT' && cartError.dishId ? (
+                    <button type="button" disabled={cartBusy} onClick={() => void setDishQty(cartError.dishId!, cartError.qty ?? 1, true)} className="hm-btn hm-btn--ink min-h-[32px] px-3 text-xs">
+                      <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                      Replace cart &amp; add
                     </button>
-                  </div>
-                ) : null}
-              </div>
-            ) : (
-              <div className="hm-stock p-4">
-                <div className="mb-3 flex items-center justify-between border-b border-[var(--color-rule)] pb-2.5">
-                  <h2 className="text-sm font-semibold text-[var(--color-ink)]">Order history</h2>
-                  <button type="button" onClick={() => void refreshOrders()} className="text-xs font-medium text-[var(--color-paid)] underline underline-offset-2">Refresh</button>
+                  ) : null}
                 </div>
-                <OrderHistoryList
-                  orders={orders}
-                  loading={ordersLoading}
-                  reorderBusyId={reorderBusyId}
-                  onTrack={(o) => setActiveOrder(o)}
-                  onReorder={(o) => void reorderFromHistory(o)}
-                />
-              </div>
-            )}
+              ) : null}
 
-            {effectiveOrder ? <OrderTracker key={effectiveOrder.id} initialOrder={effectiveOrder} onOrderUpdated={setActiveOrder} /> : null}
+              {cart.items.length === 0 ? (
+                <div className="flex flex-col items-center justify-center gap-3 py-14 text-center">
+                  <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-rail)] text-[var(--color-paid)]">
+                    <ShoppingBag className="h-6 w-6" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-[var(--color-ink)]">Ready when you are</p>
+                    <p className="mt-1 max-w-[210px] text-xs text-[var(--color-muted)]">Tap a dish in Genie or explore nearby menus.</p>
+                  </div>
+                  <Link href="/restaurants" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-paid)] hover:underline">
+                    Browse restaurants
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              ) : (
+                <ul className="divide-y divide-[var(--color-rule)]">
+                  {cart.items.map((item) => (
+                    <li key={item.dish_id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <Image src={getDishImagePath(item.name)} alt={item.name} width={48} height={36} className="h-9 w-12 shrink-0 rounded-[8px] border border-[var(--color-rule)] object-cover" />
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-[var(--color-ink)]">{item.name}</p>
+                          <p className="fig text-[var(--color-muted)]">₹{item.unit_price_rupees} each</p>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button type="button" disabled={cartBusy} aria-label={`Decrease ${item.name}`} onClick={() => void setDishQty(item.dish_id, item.quantity - 1)} className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] border border-[var(--color-rule-2)] bg-white hover:bg-[var(--color-paper-2)] disabled:opacity-50">{item.quantity === 1 ? <Trash2 className="h-3 w-3 text-[var(--color-danger-ink)]" aria-hidden="true" /> : <Minus className="h-3 w-3" aria-hidden="true" />}</button>
+                        <span className="fig w-5 text-center font-medium">{item.quantity}</span>
+                        <button type="button" disabled={cartBusy} aria-label={`Increase ${item.name}`} onClick={() => void setDishQty(item.dish_id, item.quantity + 1)} className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] border border-[var(--color-rule-2)] bg-white hover:bg-[var(--color-paper-2)] disabled:opacity-50"><Plus className="h-3 w-3" aria-hidden="true" /></button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {cart.items.length > 0 ? (
+                <div className="fig space-y-1.5 border-t border-[var(--color-rule)] pt-3 text-xs text-[var(--color-muted)]">
+                  <div className="flex justify-between"><span>Subtotal</span><span>₹{cart.subtotal_rupees}</span></div>
+                  <div className="flex justify-between"><span>Packaging &amp; delivery (demo)</span><span>₹0</span></div>
+                  <div className="flex justify-between"><span>GST (demo)</span><span>₹0</span></div>
+                  <div className="flex items-center justify-between pt-1.5 text-sm font-semibold text-[var(--color-ink)]"><span>Total at door</span><span>₹{cart.total_rupees}</span></div>
+                </div>
+              ) : null}
+
+              {cart.items.length > 0 && !pendingPreview ? (
+                <button type="button" disabled={localPreviewBusy || cartBusy} onClick={() => void handleLocalPreview()} className="hm-btn hm-btn--ink w-full text-xs">
+                  {localPreviewBusy ? 'Checking guardrails…' : 'Preview & confirm order'}
+                </button>
+              ) : null}
+
+              {pendingPreview ? (
+                <div className="space-y-2.5 rounded-[12px] border border-[var(--color-rule-2)] bg-[var(--color-paper)] p-3 text-xs">
+                  <div className="flex items-center justify-between">
+                    <p className="font-semibold text-[var(--color-ink)]">Ready to confirm</p>
+                    <span className="fig font-semibold text-[var(--color-ink)]">₹{pendingPreview.total_rupees}</span>
+                  </div>
+                  <p translate="no" className="fig text-[11px] text-[var(--color-muted)]">{pendingPreview.confirmation_id.slice(0, 20)}…</p>
+                  {pendingPreview.over_budget ? <p className="flex items-start gap-1 text-[var(--color-warn-ink)]"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />Over your budget of ₹{pendingPreview.budget_rupees}.</p> : null}
+                  {pendingPreview.requires_high_value_confirmation ? (
+                    <label className="flex items-start gap-2 text-[var(--color-danger-ink)]"><input type="checkbox" checked={hvChecked} onChange={(e) => setHvApprovalForId(e.target.checked ? pendingPreview.confirmation_id : null)} className="mt-0.5" /><span>I explicitly approve this order above ₹2,000.</span></label>
+                  ) : null}
+                  <button type="button" disabled={isBusy || placeBusy || (pendingPreview.requires_high_value_confirmation && !hvChecked)} onClick={() => void confirmPendingOrder()} className="hm-btn hm-btn--coral w-full text-xs">
+                    {placeBusy ? 'Placing order…' : 'Confirm & place order'}
+                  </button>
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <OrderHistoryList
+              orders={orders}
+              loading={ordersLoading}
+              reorderBusyId={reorderBusyId}
+              onTrack={(o) => setActiveOrder(o)}
+              onReorder={(o) => void reorderFromHistory(o)}
+            />
+          )}
+
+          {effectiveOrder ? <OrderTracker key={effectiveOrder.id} initialOrder={effectiveOrder} onOrderUpdated={setActiveOrder} /> : null}
+        </div>
+
+        {/* Bottom-pinned mint Safety Preferences card */}
+        <div className="shrink-0 p-3.5 pt-2">
+          <div className="rounded-[12px] p-3.5 text-xs" style={{ backgroundColor: 'var(--color-safe-bg)', color: 'var(--color-safe-ink)' }}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-semibold">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                Your preferences
+              </span>
+              <Link href="/profile" className="font-semibold underline underline-offset-2">Edit</Link>
+            </div>
+            <p className="mt-1.5 capitalize">{profile.diet}, {budgetLabel}</p>
+            <p className="mt-0.5 opacity-85">{allergyLabel}</p>
           </div>
-        </aside>
-      </div>
+        </div>
+      </aside>
     </div>
   );
 }
