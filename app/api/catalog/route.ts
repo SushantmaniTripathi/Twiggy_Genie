@@ -13,6 +13,7 @@ export async function GET(request: Request) {
     const cityParam = sp.get('city')?.trim() ?? '';
     const dietParam = sp.get('diet')?.trim() ?? '';
     const queryParam = sp.get('query')?.trim() ?? '';
+    const restaurantParam = sp.get('restaurant')?.trim() ?? '';
     const openOnly = sp.get('openOnly') === 'true';
     const page = Math.max(1, Number.parseInt(sp.get('page') ?? '1', 10) || 1);
     const pageSize = Math.min(24, Math.max(1, Number.parseInt(sp.get('pageSize') ?? '12', 10) || 12));
@@ -21,6 +22,9 @@ export async function GET(request: Request) {
     let restQuery = admin
       .from('restaurants')
       .select('id, name, city, cuisine, rating, is_open, open_hours');
+    if (restaurantParam) {
+      restQuery = restQuery.eq('id', restaurantParam);
+    }
     if ((CITIES as readonly string[]).includes(cityParam)) {
       restQuery = restQuery.eq('city', cityParam);
     }

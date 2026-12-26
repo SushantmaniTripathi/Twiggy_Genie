@@ -26,9 +26,11 @@ interface CatalogDish {
 
 export function MenuGalleryClient({
   initialQuery,
+  initialRestaurant,
   isLoggedIn,
 }: {
   initialQuery?: string;
+  initialRestaurant?: string;
   isLoggedIn: boolean;
 }) {
   const router = useRouter();
@@ -36,6 +38,7 @@ export function MenuGalleryClient({
   const [diet, setDiet] = useState('');
   const [query, setQuery] = useState(initialQuery ?? '');
   const [appliedQuery, setAppliedQuery] = useState(initialQuery ?? '');
+  const [restaurantFilter, setRestaurantFilter] = useState(initialRestaurant ?? '');
   const [openOnly, setOpenOnly] = useState(false);
   const [page, setPage] = useState(1);
 
@@ -52,6 +55,7 @@ export function MenuGalleryClient({
     const sp = new URLSearchParams();
     if (city) sp.set('city', city);
     if (diet) sp.set('diet', diet);
+    if (restaurantFilter) sp.set('restaurant', restaurantFilter);
     if (appliedQuery.trim()) sp.set('query', appliedQuery.trim());
     if (openOnly) sp.set('openOnly', 'true');
     sp.set('page', String(page));
@@ -61,7 +65,7 @@ export function MenuGalleryClient({
     const json = await res.json().catch(() => null);
     if (!res.ok) throw new Error(json?.error?.message ?? 'Could not load dishes.');
     return json as { total: number; hasMore: boolean; dishes: CatalogDish[] };
-  }, [city, diet, appliedQuery, openOnly, page]);
+  }, [city, diet, restaurantFilter, appliedQuery, openOnly, page]);
 
   useEffect(() => {
     let active = true;
@@ -217,7 +221,7 @@ export function MenuGalleryClient({
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[var(--color-ink)]">
-        <span className="fig tabular-nums">{total.toLocaleString('en-IN')} dishes matched · page {page}</span>
+        <div className="flex flex-wrap items-center gap-2"><span className="fig tabular-nums">{total.toLocaleString('en-IN')} dishes matched, page {page}</span>{restaurantFilter ? <button type="button" onClick={() => { setLoading(true); setPage(1); setRestaurantFilter(''); }} className="hm-tag px-2 py-0.5 text-xs hover:bg-[var(--color-paper-2)]">Restaurant {restaurantFilter} ×</button> : null}</div>
         <Link href="/credits" className="underline underline-offset-2 hover:text-[var(--color-paid)]">
           Real photo attribution →
         </Link>

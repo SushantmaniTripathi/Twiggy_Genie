@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export default async function MenuPage({
   searchParams,
 }: {
-  searchParams: Promise<{ query?: string }>;
+  searchParams: Promise<{ query?: string; restaurant?: string }>;
 }) {
   const [session, sp] = await Promise.all([
     getAuthenticatedSession().catch(() => null),
@@ -27,7 +27,7 @@ export default async function MenuPage({
             Browse every dish across 120 restaurants in 6 cities with live open/closed status, allergens, spice level, and verified local food photography.
           </p>
         </div>
-        <MenuGalleryClient initialQuery={sp.query} isLoggedIn={Boolean(session?.userId)} />
+        <MenuGalleryClient initialQuery={sp.query} initialRestaurant={sp.restaurant} isLoggedIn={Boolean(session?.userId)} />
       </main>
     </div>
   );

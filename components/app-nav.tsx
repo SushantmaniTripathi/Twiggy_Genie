@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LogOut, User, Users, UtensilsCrossed } from 'lucide-react';
+import { LogOut, Package, Store, Terminal, User, Users, UtensilsCrossed } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/db/supabase-browser';
 
 export function AppNav({ email }: { email?: string | null }) {
@@ -26,51 +26,57 @@ export function AppNav({ email }: { email?: string | null }) {
   return (
     <header className="sticky top-0 z-20 border-b border-[var(--color-rule)] bg-[var(--color-paper)]">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
-        <Link
-          href={email ? '/genie' : '/'}
-          className="inline-flex items-center gap-2 text-base font-semibold tracking-tight text-[var(--color-ink)]"
-        >
+        <Link href={email ? '/genie' : '/'} className="inline-flex shrink-0 items-center gap-2 text-base font-semibold tracking-tight text-[var(--color-ink)]">
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] bg-[var(--color-board)] text-xs font-semibold text-[var(--color-board-type)]">
             T
           </span>
           <span className="whitespace-nowrap">Twiggy Genie</span>
         </Link>
 
-        <nav className="flex items-center gap-1 sm:gap-1.5">
+        <nav className="flex items-center gap-0.5 overflow-x-auto sm:gap-1" aria-label="Primary">
+          {email ? (
+            <Link href="/genie" className={navClass(pathname === '/genie')}>
+              Genie
+            </Link>
+          ) : null}
+          <Link href="/restaurants" className={navClass(pathname === '/restaurants')}>
+            <Store className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden md:inline">Restaurants</span>
+          </Link>
           <Link href="/menu" className={navClass(pathname === '/menu')}>
             <UtensilsCrossed className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Menu</span>
+            <span className="hidden md:inline">Menu</span>
           </Link>
           {email ? (
             <>
-              <Link href="/genie" className={navClass(pathname === '/genie')}>
-                Genie
+              <Link href="/orders" className={navClass(pathname === '/orders')}>
+                <Package className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden md:inline">Orders</span>
               </Link>
               <Link href="/group" className={navClass(pathname.startsWith('/group'))}>
                 <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Group</span>
+                <span className="hidden md:inline">Group</span>
               </Link>
+            </>
+          ) : null}
+          <Link href="/connect" className={navClass(pathname === '/connect')}>
+            <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">MCP</span>
+          </Link>
+          {email ? (
+            <>
               <Link href="/profile" className={navClass(pathname === '/profile')}>
                 <User className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Profile</span>
+                <span className="hidden md:inline">Profile</span>
               </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="hm-btn hm-btn--card min-h-[36px] px-2.5 text-sm"
-                aria-label="Log out"
-              >
+              <button type="button" onClick={handleLogout} className="hm-btn hm-btn--card ml-1 min-h-[34px] shrink-0 px-2.5 text-sm" aria-label="Log out">
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </>
           ) : (
             <>
-              <Link href="/login" className={navClass(pathname === '/login')}>
-                Log in
-              </Link>
-              <Link href="/signup" className="hm-btn hm-btn--ink min-h-[36px] px-3.5 text-sm">
-                Sign up
-              </Link>
+              <Link href="/login" className={navClass(pathname === '/login')}>Log in</Link>
+              <Link href="/signup" className="hm-btn hm-btn--ink ml-1 min-h-[34px] shrink-0 px-3 text-sm">Sign up</Link>
             </>
           )}
         </nav>
