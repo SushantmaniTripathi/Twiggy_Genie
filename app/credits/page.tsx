@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Image from 'next/image';
 import Link from 'next/link';
-import { AppNav } from '@/components/app-nav';
+import { WorkspaceShell } from '@/components/workspace-shell';
 import { getAuthenticatedSession } from '@/lib/auth/session';
 
 export const dynamic = 'force-dynamic';
@@ -26,8 +26,7 @@ export default async function CreditsPage() {
   const entries = Object.entries(attr).sort(([a], [b]) => a.localeCompare(b));
 
   return (
-    <div className="min-h-screen">
-      <AppNav email={session?.email ?? null} />
+    <WorkspaceShell email={session?.email ?? null} sectionLabel="Image Credits">
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6">
         <div className="space-y-2">
           <span className="hm-tag inline-flex bg-[var(--color-paper-2)] px-2.5 py-0.5 fig text-xs">
@@ -51,7 +50,7 @@ export default async function CreditsPage() {
             </thead>
             <tbody className="divide-y divide-[var(--color-rule)]">
               {entries.map(([name, info]) => (
-                <tr key={name} className="bg-white">
+                <tr key={name} className="bg-[var(--color-cotton)]">
                   <td className="px-3 py-2">
                     <Image
                       src={info.file}
@@ -67,7 +66,7 @@ export default async function CreditsPage() {
                       href={info.pageUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-semibold text-[var(--color-ink)] underline underline-offset-2 hover:text-[var(--color-paid)]"
+                      className="font-semibold text-[var(--color-ink)] underline underline-offset-2 hover:text-[var(--color-paid-ink)]"
                     >
                       {info.wikiTitle}
                     </a>{' '}
@@ -87,6 +86,6 @@ export default async function CreditsPage() {
           Back to Menu Gallery
         </Link>
       </main>
-    </div>
+    </WorkspaceShell>
   );
 }

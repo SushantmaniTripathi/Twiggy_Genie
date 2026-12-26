@@ -217,7 +217,7 @@ export function GroupRoomClient({
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
         <p className="hm-stock bg-[var(--color-danger-bg)] p-4 text-sm font-bold text-[var(--color-ink)]">{error ?? 'Group order not found.'}</p>
-        <Link href="/group" className="hm-btn hm-btn--card mt-4 inline-block bg-white px-4 py-2 text-sm font-bold text-[var(--color-ink)]">
+        <Link href="/group" className="hm-btn hm-btn--card mt-4 inline-block px-4 py-2 text-sm font-semibold text-[var(--color-ink)]">
           Back to Group Orders
         </Link>
       </div>
@@ -321,7 +321,7 @@ export function GroupRoomClient({
                       aria-pressed={active}
                       onClick={() => toggleAllergen(a)}
                       className={`hm-tag px-2.5 py-1 text-xs ${
-                        active ? 'bg-[var(--color-danger-bg)] text-[var(--color-ink)]' : 'bg-white text-[var(--color-ink)] hover:bg-[var(--color-paper-2)]'
+                        active ? 'bg-[var(--color-danger-bg)] text-[var(--color-ink)]' : 'bg-[var(--color-cotton)] text-[var(--color-ink)] hover:bg-[var(--color-paper-2)]'
                       }`}
                     >
                       {a.replace('_', ' ')}
@@ -417,7 +417,7 @@ export function GroupRoomClient({
                               type="button"
                               aria-label={`Remove ${item.name}`}
                               onClick={() => updateDish(item.dish_id, 0)}
-                              className="text-[var(--color-ink)] hover:text-[var(--color-paid)]"
+                              className="text-[var(--color-ink)] hover:text-[var(--color-paid-ink)]"
                             >
                               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>

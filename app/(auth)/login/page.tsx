@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { BrandMark } from '@/components/app-nav';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { DemoPersonas } from '@/components/demo-personas';
 import { createSupabaseBrowserClient } from '@/lib/db/supabase-browser';
 
@@ -72,7 +73,8 @@ export default function LoginPage() {
       </div>
 
       {/* Right: Spacious warm alabaster sign-in column */}
-      <main className="flex flex-col items-center justify-center px-6 py-12 sm:px-10">
+      <main className="relative flex flex-col items-center justify-center px-6 py-12 sm:px-10">
+        <div className="absolute right-5 top-5"><ThemeToggle compact /></div>
         <div className="w-full max-w-md space-y-6">
           <Link href="/" className="inline-flex items-center gap-2.5 text-lg font-semibold text-[var(--color-ink)]" style={{ fontFamily: 'var(--font-display)' }}>
             <BrandMark />
@@ -132,7 +134,7 @@ export default function LoginPage() {
 
           <p className="text-center text-sm text-[var(--color-muted)]">
             New here?{' '}
-            <Link href="/signup" className="font-semibold text-[var(--color-paid)] underline underline-offset-4">
+            <Link href="/signup" className="font-semibold text-[var(--color-paid-ink)] underline underline-offset-4">
               Create an account
             </Link>
           </p>

@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { AppNav } from '@/components/app-nav';
+import { WorkspaceShell } from '@/components/workspace-shell';
 import { ProfileClient } from '@/components/profile-client';
 import { getAuthenticatedSession } from '@/lib/auth/session';
 import { getDomainService } from '@/lib/domain';
@@ -13,9 +13,8 @@ export default async function ProfilePage() {
   const tokens = await getDomainService().listMcpTokens(session.userId);
 
   return (
-    <div className="min-h-screen">
-      <AppNav email={session.email} />
+    <WorkspaceShell email={session.email} sectionLabel="Profile & Tokens">
       <ProfileClient initialProfile={session.profile} initialTokens={tokens} />
-    </div>
+    </WorkspaceShell>
   );
 }

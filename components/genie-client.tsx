@@ -54,6 +54,7 @@ import {
   type RestaurantCardItem,
 } from './genie-widgets';
 import { GenieRail } from './genie-rail';
+import { ThemeToggle } from './theme-toggle';
 import { OrderTracker } from './order-tracker';
 
 function renderInline(text: string) {
@@ -559,7 +560,7 @@ export function GenieClient({
         <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[var(--color-rule)] bg-[var(--color-paper)] px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <Link href="/profile" className="hm-tag inline-flex items-center gap-1.5 px-3 py-1 text-xs hover:bg-[var(--color-paper-2)]">
-              <MapPin className="h-3.5 w-3.5 text-[var(--color-paid)]" aria-hidden="true" />
+              <MapPin className="h-3.5 w-3.5 text-[var(--color-paid-ink)]" aria-hidden="true" />
               <span className="truncate font-medium text-[var(--color-ink)]">{profile.city}</span>
             </Link>
             <span className="hidden items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium sm:inline-flex" style={{ backgroundColor: 'var(--color-safe-bg)', color: 'var(--color-safe-ink)' }}>
@@ -567,8 +568,9 @@ export function GenieClient({
               Guardrails active
             </span>
           </div>
+          <div className="flex items-center gap-2">
           {messages.length > 0 ? (
-            <button type="button" onClick={startNewChat} className="inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-xs font-medium text-[var(--color-paid)] transition-colors hover:bg-[var(--color-paper-2)]">
+            <button type="button" onClick={startNewChat} className="inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-xs font-medium text-[var(--color-paid-ink)] transition-colors hover:bg-[var(--color-paper-2)]">
               <SquarePen className="h-3.5 w-3.5" aria-hidden="true" />
               New chat
             </button>
@@ -577,6 +579,8 @@ export function GenieClient({
               Browse menu
             </Link>
           )}
+            <ThemeToggle compact />
+          </div>
         </div>
 
         <div ref={messagesPaneRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
@@ -589,7 +593,7 @@ export function GenieClient({
                     <h1 className="text-3xl font-semibold leading-[1.08] tracking-tight text-[var(--color-board-type)] sm:text-4xl">
                       What sounds good right now?
                     </h1>
-                    <p className="max-w-sm text-sm leading-relaxed text-[#d7dfd9]">
+                    <p className="max-w-sm text-sm leading-relaxed text-[var(--color-board-muted)]">
                       English or Hinglish, checked against your diet and allergies before anything enters your cart.
                     </p>
                   </div>
@@ -600,7 +604,7 @@ export function GenieClient({
 
                 {weather ? (
                   <p className="inline-flex items-center gap-2 text-xs font-medium text-[var(--color-muted)]">
-                    <CloudRain className="h-4 w-4 text-[var(--color-paid)]" aria-hidden="true" />
+                    <CloudRain className="h-4 w-4 text-[var(--color-paid-ink)]" aria-hidden="true" />
                     <span className="text-[var(--color-ink)]">{weather.mealSlot} in {profile.city}, {weather.temperatureC}°C</span>
                     <span>— {weather.suggestionHint}</span>
                   </p>
@@ -618,7 +622,7 @@ export function GenieClient({
                         className="hm-stock group flex min-h-[58px] items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-rule-2)] hover:bg-[var(--color-desk)]"
                       >
                         <span className="flex min-w-0 items-center gap-3">
-                          <Icon className="h-4 w-4 shrink-0 text-[var(--color-paid)]" aria-hidden="true" />
+                          <Icon className="h-4 w-4 shrink-0 text-[var(--color-paid-ink)]" aria-hidden="true" />
                           <span className="truncate">{card.label}</span>
                         </span>
                         <ArrowRight className="h-4 w-4 shrink-0 text-[var(--color-muted)] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -679,7 +683,7 @@ export function GenieClient({
         {/* Bottom pill composer + quiet voice controls */}
         <div className="shrink-0 border-t border-[var(--color-rule)] bg-[var(--color-paper)] px-4 py-3 sm:px-6">
           <div className="mx-auto max-w-3xl space-y-2">
-            {messages.length > 0 ? (
+          {messages.length > 0 ? (
               <div className="flex gap-1.5 overflow-x-auto pb-0.5">
                 {quickChips.map((chip) => (
                   <button key={chip} type="button" disabled={isBusy} onClick={() => chip === 'Preview my order' && cart.item_count > 0 ? void handleLocalPreview() : submitText(chip)} className="hm-btn hm-btn--card min-h-[30px] shrink-0 rounded-full px-3 text-xs">
@@ -689,7 +693,7 @@ export function GenieClient({
               </div>
             ) : null}
             {voiceNote ? <p className="text-[11px] text-[var(--color-warn-ink)]" aria-live="polite">{voiceNote}</p> : null}
-            <form onSubmit={onFormSubmit} className="flex items-center gap-2 rounded-[16px] border border-[var(--color-rule-2)] bg-white p-1.5 shadow-xs focus-within:border-[var(--color-focus)] focus-within:ring-2 focus-within:ring-[var(--color-focus)]/15">
+            <form onSubmit={onFormSubmit} className="flex items-center gap-2 rounded-[16px] border border-[var(--color-rule-2)] bg-[var(--color-cotton)] p-1.5 shadow-xs focus-within:border-[var(--color-focus)] focus-within:ring-2 focus-within:ring-[var(--color-focus)]/15">
               <label htmlFor="genie-input" className="sr-only">Message Genie</label>
               <input
                 id="genie-input"
@@ -716,7 +720,7 @@ export function GenieClient({
                   type="submit"
                   disabled={!draft.trim()}
                   aria-label="Send message"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--color-paid)] text-white transition-colors hover:bg-[#9e3719] disabled:opacity-45"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--color-paid)] text-white transition-colors hover:bg-[var(--color-paid-hover)] disabled:opacity-45"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -739,11 +743,11 @@ export function GenieClient({
       </section>
 
       {/* Right: Pinned Live Cart + Order History + Mint Safety Preferences */}
-      <aside className="flex shrink-0 flex-col border-t border-[var(--color-rule)] bg-white lg:h-full lg:w-[348px] lg:border-l lg:border-t-0">
+      <aside className="flex shrink-0 flex-col border-t border-[var(--color-rule)] bg-[var(--color-desk)] lg:h-full lg:w-[348px] lg:border-l lg:border-t-0">
         <div className="shrink-0 space-y-3 border-b border-[var(--color-rule)] px-4 py-3.5">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--color-ink)]">
-              <ShoppingBag className="h-4 w-4 text-[var(--color-paid)]" aria-hidden="true" />
+              <ShoppingBag className="h-4 w-4 text-[var(--color-paid-ink)]" aria-hidden="true" />
               Your cart
             </h2>
             <span className="fig text-xs text-[var(--color-muted)]">{cart.item_count} item(s)</span>
@@ -778,14 +782,14 @@ export function GenieClient({
 
               {cart.items.length === 0 ? (
                 <div className="flex flex-col items-center justify-center gap-3 py-14 text-center">
-                  <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-rail)] text-[var(--color-paid)]">
+                  <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-rail)] text-[var(--color-paid-ink)]">
                     <ShoppingBag className="h-6 w-6" aria-hidden="true" />
                   </span>
                   <div>
                     <p className="text-sm font-semibold text-[var(--color-ink)]">Ready when you are</p>
                     <p className="mt-1 max-w-[210px] text-xs text-[var(--color-muted)]">Tap a dish in Genie or explore nearby menus.</p>
                   </div>
-                  <Link href="/restaurants" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-paid)] hover:underline">
+                  <Link href="/restaurants" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-paid-ink)] hover:underline">
                     Browse restaurants
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
@@ -802,9 +806,9 @@ export function GenieClient({
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
-                        <button type="button" disabled={cartBusy} aria-label={`Decrease ${item.name}`} onClick={() => void setDishQty(item.dish_id, item.quantity - 1)} className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] border border-[var(--color-rule-2)] bg-white hover:bg-[var(--color-paper-2)] disabled:opacity-50">{item.quantity === 1 ? <Trash2 className="h-3 w-3 text-[var(--color-danger-ink)]" aria-hidden="true" /> : <Minus className="h-3 w-3" aria-hidden="true" />}</button>
+                        <button type="button" disabled={cartBusy} aria-label={`Decrease ${item.name}`} onClick={() => void setDishQty(item.dish_id, item.quantity - 1)} className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] border border-[var(--color-rule-2)] bg-[var(--color-cotton)] hover:bg-[var(--color-paper-2)] disabled:opacity-50">{item.quantity === 1 ? <Trash2 className="h-3 w-3 text-[var(--color-danger-ink)]" aria-hidden="true" /> : <Minus className="h-3 w-3" aria-hidden="true" />}</button>
                         <span className="fig w-5 text-center font-medium">{item.quantity}</span>
-                        <button type="button" disabled={cartBusy} aria-label={`Increase ${item.name}`} onClick={() => void setDishQty(item.dish_id, item.quantity + 1)} className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] border border-[var(--color-rule-2)] bg-white hover:bg-[var(--color-paper-2)] disabled:opacity-50"><Plus className="h-3 w-3" aria-hidden="true" /></button>
+                        <button type="button" disabled={cartBusy} aria-label={`Increase ${item.name}`} onClick={() => void setDishQty(item.dish_id, item.quantity + 1)} className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] border border-[var(--color-rule-2)] bg-[var(--color-cotton)] hover:bg-[var(--color-paper-2)] disabled:opacity-50"><Plus className="h-3 w-3" aria-hidden="true" /></button>
                       </div>
                     </li>
                   ))}

@@ -61,7 +61,7 @@ export function OrdersPageClient({ initialOrders }: { initialOrders: OrderSummar
       <section className="hm-stock p-5">
         <div className="mb-4 flex items-center justify-between border-b border-[var(--color-rule)] pb-3">
           <h2 className="text-base font-semibold text-[var(--color-ink)]">Order history</h2>
-          <button type="button" onClick={() => void refresh()} className="text-xs font-medium text-[var(--color-paid)] underline underline-offset-2">
+          <button type="button" onClick={() => void refresh()} className="text-xs font-medium text-[var(--color-paid-ink)] underline underline-offset-2">
             Refresh
           </button>
         </div>

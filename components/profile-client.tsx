@@ -151,7 +151,7 @@ export function ProfileClient({
                 id="prof-city"
                 value={city}
                 onChange={(e) => setCity(e.target.value as City)}
-                className="mt-1 w-full hm-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+                className="mt-1 w-full hm-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)]"
               >
                 {CITIES.map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -166,7 +166,7 @@ export function ProfileClient({
                 id="prof-diet"
                 value={diet}
                 onChange={(e) => setDiet(e.target.value as Diet)}
-                className="mt-1 w-full hm-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+                className="mt-1 w-full hm-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)]"
               >
                 {DIETS.map((d) => (
                   <option key={d} value={d}>{d}</option>
@@ -187,7 +187,7 @@ export function ProfileClient({
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Uses city centre coordinates by default"
-              className="mt-1 w-full hm-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+              className="mt-1 w-full hm-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)]"
             />
           </div>
 
@@ -202,7 +202,7 @@ export function ProfileClient({
               step={10}
               value={budget}
               onChange={(e) => setBudget(e.target.value)}
-              className="mt-1 w-full hm-input px-3 py-2 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+              className="mt-1 w-full hm-input px-3 py-2 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)]"
             />
           </div>
 
@@ -217,10 +217,10 @@ export function ProfileClient({
                     type="button"
                     aria-pressed={active}
                     onClick={() => toggleAllergen(item)}
-                    className={`hm-tag px-3 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${
+                    className={`hm-tag px-3 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] ${
                       active
                         ? 'border-[var(--color-rule-2)] bg-[var(--color-danger-bg)] text-[var(--color-ink)]'
-                        : 'border-[var(--color-rule-2)] bg-white text-[var(--color-ink)] hover:bg-[var(--color-paper-2)]'
+                        : 'border-[var(--color-rule-2)] bg-[var(--color-cotton)] text-[var(--color-ink)] hover:bg-[var(--color-paper-2)]'
                     }`}
                   >
                     {item.replace('_', ' ')}
@@ -231,12 +231,12 @@ export function ProfileClient({
           </fieldset>
 
           {saveErr ? (
-            <p role="alert" className="border border-[var(--color-rule)] bg-[var(--color-danger-bg)] px-3 py-2 text-sm text-red-700">
+            <p role="alert" className="border border-[var(--color-rule)] bg-[var(--color-danger-bg)] px-3 py-2 text-sm text-[var(--color-danger-ink)]">
               {saveErr}
             </p>
           ) : null}
           {saveMsg ? (
-            <p role="status" className="border border-[var(--color-rule)] bg-[var(--color-safe-bg)] px-3 py-2 text-sm text-emerald-800">
+            <p role="status" className="border border-[var(--color-rule)] bg-[var(--color-safe-bg)] px-3 py-2 text-sm text-[var(--color-safe-ink)]">
               {saveMsg}
             </p>
           ) : null}
@@ -244,7 +244,7 @@ export function ProfileClient({
           <button
             type="submit"
             disabled={saving}
-            className=" hm-btn hm-btn--ink px-4 py-2 text-sm font-bold text-[var(--color-board-type)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+            className=" hm-btn hm-btn--ink px-4 py-2 text-sm font-bold text-[var(--color-board-type)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
           >
             {saving ? 'Saving…' : 'Save profile'}
           </button>
@@ -253,7 +253,7 @@ export function ProfileClient({
 
       <section className="hm-stock p-6 ">
         <div className="flex items-center gap-2">
-          <KeyRound className="h-5 w-5 text-[var(--color-paid)]" aria-hidden="true" />
+          <KeyRound className="h-5 w-5 text-[var(--color-paid-ink)]" aria-hidden="true" />
           <h2 className="text-xl font-semibold tracking-tight text-[var(--color-ink)]">MCP bearer tokens</h2>
         </div>
         <p className="mt-1 text-sm text-[var(--color-muted)]">
@@ -271,12 +271,12 @@ export function ProfileClient({
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             placeholder="cursor / claude-desktop"
-            className="min-w-0 flex-1 hm-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+            className="min-w-0 flex-1 hm-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)]"
           />
           <button
             type="submit"
             disabled={tokenBusy}
-            className="shrink-0  hm-btn hm-btn--ink px-4 py-2 text-sm font-bold text-[var(--color-board-type)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+            className="shrink-0  hm-btn hm-btn--ink px-4 py-2 text-sm font-bold text-[var(--color-board-type)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
           >
             {tokenBusy ? 'Creating…' : 'Create token'}
           </button>
@@ -284,15 +284,15 @@ export function ProfileClient({
 
         {newToken ? (
           <div className="mt-4 border border-[var(--color-rule)] bg-[var(--color-warn-bg)] p-3">
-            <p className="text-xs font-medium text-amber-900">Copy this token now — you cannot view it again.</p>
+            <p className="text-xs font-medium text-[var(--color-warn-ink)]">Copy this token now — you cannot view it again.</p>
             <div className="mt-2 flex items-center gap-2">
-              <code className="min-w-0 flex-1 truncate rounded bg-white px-2 py-1 text-xs text-[var(--color-ink)]">
+              <code className="min-w-0 flex-1 truncate rounded bg-[var(--color-paper)] px-2 py-1 text-xs text-[var(--color-ink)]">
                 {newToken}
               </code>
               <button
                 type="button"
                 onClick={copyToken}
-                className="inline-flex shrink-0 items-center gap-1 rounded border border-amber-400 bg-white px-2.5 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+                className="inline-flex shrink-0 items-center gap-1 rounded border border-[var(--color-rule-2)] bg-[var(--color-cotton)] px-2.5 py-1 text-xs font-medium text-[var(--color-warn-ink)] hover:bg-[var(--color-paper-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
               >
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                 {copied ? 'Copied' : 'Copy'}
@@ -302,7 +302,7 @@ export function ProfileClient({
         ) : null}
 
         {tokenErr ? (
-          <p role="alert" className="mt-3 border border-[var(--color-rule)] bg-[var(--color-danger-bg)] px-3 py-2 text-sm text-red-700">
+          <p role="alert" className="mt-3 border border-[var(--color-rule)] bg-[var(--color-danger-bg)] px-3 py-2 text-sm text-[var(--color-danger-ink)]">
             {tokenErr}
           </p>
         ) : null}
@@ -328,7 +328,7 @@ export function ProfileClient({
                   <button
                     type="button"
                     onClick={() => revokeToken(t.id)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--color-rule-2)] px-2.5 py-1 text-xs font-medium text-[var(--color-ink-2)] hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--color-rule-2)] px-2.5 py-1 text-xs font-medium text-[var(--color-ink-2)] hover:border-[var(--color-danger-ink)] hover:bg-[var(--color-danger-bg)] hover:text-[var(--color-danger-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Revoke

@@ -70,7 +70,7 @@ export function ConnectClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           <p className="text-sm leading-relaxed text-[var(--color-board-type)]">
             Every request to <code className="fig">/mcp</code> requires a bearer token scoped to one user. Only SHA-256 hashes are stored; tokens can be revoked anytime.
           </p>
-          <p className="text-xs leading-relaxed text-[var(--color-rule)]">
+          <p className="text-xs leading-relaxed text-[var(--color-board-muted)]">
             For MCP Inspector, run <code className="fig">npx @modelcontextprotocol/inspector</code>, choose Streamable HTTP, and paste the URL and Authorization header.
           </p>
           <Link href={isLoggedIn ? '/profile' : '/login'} className="hm-btn hm-btn--card w-full text-sm">

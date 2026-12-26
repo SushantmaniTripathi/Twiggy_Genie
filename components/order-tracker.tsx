@@ -114,7 +114,7 @@ export function OrderTracker({
         {order.timeline.map((step) => (
           <li key={step.status} className="flex items-center gap-2 text-xs">
             {step.reached ? (
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--color-paid)]" aria-hidden="true" />
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--color-paid-ink)]" aria-hidden="true" />
             ) : (
               <Circle className="h-3.5 w-3.5 shrink-0 text-[var(--color-rule-2)]" aria-hidden="true" />
             )}

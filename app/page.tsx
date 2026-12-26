@@ -45,21 +45,21 @@ export default async function HomePage() {
           <aside className="hm-board space-y-5 p-6">
             <p className="text-xs font-medium text-[var(--color-accent)]">At a glance</p>
             <div className="fig grid grid-cols-2 gap-3 tabular-nums">
-              <div className="rounded-[6px] border border-[var(--color-board-type)]/25 p-3.5">
+              <div className="rounded-[6px] border border-white/20 p-3.5">
                 <p className="text-2xl font-semibold text-[var(--color-board-type)]">120</p>
-                <p className="mt-1 text-xs text-[var(--color-rule)]">Restaurants in 6 cities</p>
+                <p className="mt-1 text-xs text-[var(--color-board-muted)]">Restaurants in 6 cities</p>
               </div>
-              <div className="rounded-[6px] border border-[var(--color-board-type)]/25 p-3.5">
+              <div className="rounded-[6px] border border-white/20 p-3.5">
                 <p className="text-2xl font-semibold text-[var(--color-board-type)]">3,000</p>
-                <p className="mt-1 text-xs text-[var(--color-rule)]">Dishes safety-tagged</p>
+                <p className="mt-1 text-xs text-[var(--color-board-muted)]">Dishes safety-tagged</p>
               </div>
-              <div className="rounded-[6px] border border-[var(--color-board-type)]/25 p-3.5">
+              <div className="rounded-[6px] border border-white/20 p-3.5">
                 <p className="text-2xl font-semibold text-[var(--color-board-type)]">8</p>
-                <p className="mt-1 text-xs text-[var(--color-rule)]">Typed MCP tools</p>
+                <p className="mt-1 text-xs text-[var(--color-board-muted)]">Typed MCP tools</p>
               </div>
-              <div className="rounded-[6px] border border-[var(--color-board-type)]/25 p-3.5">
+              <div className="rounded-[6px] border border-white/20 p-3.5">
                 <p className="text-2xl font-semibold text-[var(--color-accent)]">46</p>
-                <p className="mt-1 text-xs text-[var(--color-rule)]">Real dish photo sets</p>
+                <p className="mt-1 text-xs text-[var(--color-board-muted)]">Real dish photo sets</p>
               </div>
             </div>
             <Link
@@ -140,10 +140,10 @@ export default async function HomePage() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-[var(--color-muted)] sm:px-6">
           <span>Twiggy Genie — simulated delivery across 6 Indian cities</span>
           <div className="flex flex-wrap items-center gap-5">
-            <Link href="/restaurants" className="text-[var(--color-ink-2)] hover:text-[var(--color-paid)]">Restaurants</Link>
-            <Link href="/menu" className="text-[var(--color-ink-2)] hover:text-[var(--color-paid)]">Menu</Link>
-            <Link href="/connect" className="text-[var(--color-ink-2)] hover:text-[var(--color-paid)]">MCP</Link>
-            <Link href="/credits" className="text-[var(--color-ink-2)] hover:text-[var(--color-paid)]">Image credits</Link>
+            <Link href="/restaurants" className="text-[var(--color-ink-2)] hover:text-[var(--color-paid-ink)]">Restaurants</Link>
+            <Link href="/menu" className="text-[var(--color-ink-2)] hover:text-[var(--color-paid-ink)]">Menu</Link>
+            <Link href="/connect" className="text-[var(--color-ink-2)] hover:text-[var(--color-paid-ink)]">MCP</Link>
+            <Link href="/credits" className="text-[var(--color-ink-2)] hover:text-[var(--color-paid-ink)]">Image credits</Link>
           </div>
         </div>
       </footer>

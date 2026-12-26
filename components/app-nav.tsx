@@ -13,6 +13,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/db/supabase-browser';
+import { ThemeToggle } from './theme-toggle';
 
 export function BrandMark() {
   return (
@@ -41,7 +42,7 @@ export function AppNav({ email }: { email?: string | null }) {
     }`;
 
   return (
-    <header className="sticky top-0 z-20 border-b border-[var(--color-rule)] bg-[var(--color-paper)]/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-20 border-b border-[var(--color-rule)] bg-[var(--color-paper)]/92 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href={email ? '/genie' : '/'} className="inline-flex shrink-0 items-center gap-2.5 text-lg font-semibold tracking-tight text-[var(--color-ink)]" style={{ fontFamily: 'var(--font-display)' }}>
           <BrandMark />
@@ -80,15 +81,16 @@ export function AppNav({ email }: { email?: string | null }) {
             <span className="hidden sm:inline">MCP</span>
           </Link>
           {email ? (
-            <>
-              <Link href="/profile" className={navClass(pathname === '/profile')}>
-                <User className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden md:inline">Profile</span>
-              </Link>
-              <button type="button" onClick={handleLogout} className="hm-btn hm-btn--card ml-1 min-h-[34px] shrink-0 px-2.5 text-sm" aria-label="Log out">
-                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </>
+            <Link href="/profile" className={navClass(pathname === '/profile')}>
+              <User className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden md:inline">Profile</span>
+            </Link>
+          ) : null}
+          <ThemeToggle compact className="ml-1" />
+          {email ? (
+            <button type="button" onClick={handleLogout} className="hm-btn hm-btn--card ml-1 min-h-[36px] shrink-0 px-2.5 text-sm" aria-label="Log out">
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           ) : (
             <>
               <Link href="/login" className={navClass(pathname === '/login')}>Log in</Link>

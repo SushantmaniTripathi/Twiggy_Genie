@@ -50,14 +50,14 @@ export function DemoPersonas() {
               type="button"
               disabled={busyId !== null}
               onClick={() => enterDemo(persona)}
-              className="flex w-full items-center justify-between hm-btn hm-btn--card px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--color-paper-2)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+              className="flex w-full items-center justify-between hm-btn hm-btn--card px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--color-paper-2)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
             >
               <span className="min-w-0">
                 <span className="block text-sm font-medium text-[var(--color-ink)]">{persona.label}</span>
                 <span className="block text-xs text-[var(--color-muted)]">{persona.subtitle}</span>
               </span>
               {isBusy ? (
-                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--color-paid)]" aria-hidden="true" />
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--color-paid-ink)]" aria-hidden="true" />
               ) : (
                 <UserCheck className="h-4 w-4 shrink-0 text-[var(--color-muted)]" aria-hidden="true" />
               )}
@@ -66,7 +66,7 @@ export function DemoPersonas() {
         })}
       </div>
       {error ? (
-        <p role="alert" className="border border-[var(--color-rule)] bg-[var(--color-danger-bg)] px-3 py-2 text-xs text-red-700">
+        <p role="alert" className="border border-[var(--color-rule)] bg-[var(--color-danger-bg)] px-3 py-2 text-xs text-[var(--color-danger-ink)]">
           {error}
         </p>
       ) : null}

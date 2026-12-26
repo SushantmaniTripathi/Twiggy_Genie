@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { AppNav } from '@/components/app-nav';
+import { WorkspaceShell } from '@/components/workspace-shell';
 import { GroupHubClient } from '@/components/group-hub-client';
 import { getAuthenticatedSession } from '@/lib/auth/session';
 import { getSupabaseAdmin } from '@/lib/db/supabase-admin';
@@ -33,13 +33,12 @@ export default async function GroupPage() {
   }));
 
   return (
-    <div className="min-h-screen">
-      <AppNav email={session.email} />
+    <WorkspaceShell email={session.email} sectionLabel="Group Orders">
       <GroupHubClient
         restaurants={restaurants}
         initialGroups={groups}
         city={session.profile.city}
       />
-    </div>
+    </WorkspaceShell>
   );
 }

@@ -1,4 +1,4 @@
-import { AppNav } from '@/components/app-nav';
+import { WorkspaceShell } from '@/components/workspace-shell';
 import { GroupRoomClient } from '@/components/group-room-client';
 import { getAuthenticatedSession } from '@/lib/auth/session';
 
@@ -15,9 +15,8 @@ export default async function GroupCodePage({
   ]);
 
   return (
-    <div className="min-h-screen">
-      <AppNav email={session?.email ?? null} />
+    <WorkspaceShell email={session?.email ?? null} sectionLabel={`Group · ${code}`}>
       <GroupRoomClient code={code} currentUserId={session?.userId ?? null} />
-    </div>
+    </WorkspaceShell>
   );
 }

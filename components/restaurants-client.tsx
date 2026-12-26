@@ -106,7 +106,7 @@ export function RestaurantsClient() {
                 </div>
                 <p className="mt-0.5 text-xs text-[var(--color-muted)]">{r.cuisine}, {r.city}</p>
                 <div className="fig mt-2 flex flex-wrap items-center gap-3 text-xs text-[var(--color-ink-2)]">
-                  <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 text-[var(--color-paid)]" aria-hidden="true" />{r.rating}</span>
+                  <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 text-[var(--color-paid-ink)]" aria-hidden="true" />{r.rating}</span>
                   <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5 text-[var(--color-muted)]" aria-hidden="true" />{r.open_hours}</span>
                   <span>{'₹'.repeat(Math.max(1, Math.min(4, r.price_band)))}</span>
                 </div>

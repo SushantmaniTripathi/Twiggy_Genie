@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { BrandMark } from '@/components/app-nav';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { DemoPersonas } from '@/components/demo-personas';
 import { createSupabaseBrowserClient } from '@/lib/db/supabase-browser';
 import { CANONICAL_ALLERGENS, CITIES, DIETS } from '@/lib/domain/constants';
@@ -85,7 +86,8 @@ export default function SignupPage() {
         </div>
       </div>
 
-      <main className="flex flex-col items-center justify-center px-6 py-10 sm:px-10">
+      <main className="relative flex flex-col items-center justify-center px-6 py-10 sm:px-10">
+        <div className="absolute right-5 top-5"><ThemeToggle compact /></div>
         <div className="w-full max-w-lg space-y-5">
           <div className="space-y-1">
             <Link href="/" className="inline-flex items-center gap-2.5 text-lg font-semibold text-[var(--color-ink)] lg:hidden" style={{ fontFamily: 'var(--font-display)' }}>
@@ -147,7 +149,7 @@ export default function SignupPage() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => toggleAllergen(item)}
-                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${active ? 'border-[var(--color-paid)] bg-[var(--color-paid)] text-white' : 'border-[var(--color-rule-2)] bg-white text-[var(--color-ink-2)] hover:bg-[var(--color-paper-2)]'}`}
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${active ? 'border-[var(--color-paid)] bg-[var(--color-paid)] text-white' : 'border-[var(--color-rule-2)] bg-[var(--color-cotton)] text-[var(--color-ink-2)] hover:bg-[var(--color-paper-2)]'}`}
                     >
                       {item.replace('_', ' ')}
                     </button>
@@ -167,7 +169,7 @@ export default function SignupPage() {
 
           <p className="text-center text-sm text-[var(--color-muted)]">
             Already have an account?{' '}
-            <Link href="/login" className="font-semibold text-[var(--color-paid)] underline underline-offset-4">Sign in</Link>
+            <Link href="/login" className="font-semibold text-[var(--color-paid-ink)] underline underline-offset-4">Sign in</Link>
           </p>
         </div>
       </main>

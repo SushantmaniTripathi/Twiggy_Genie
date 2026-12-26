@@ -270,7 +270,7 @@ export function MenuGalleryClient({
             </button>
           ) : null}
         </div>
-        <Link href="/credits" className="underline underline-offset-4 hover:text-[var(--color-paid)]">
+        <Link href="/credits" className="underline underline-offset-4 hover:text-[var(--color-paid-ink)]">
           Photo credits
         </Link>
       </div>
@@ -345,7 +345,7 @@ export function MenuGalleryClient({
                           disabled={addingId !== null}
                           aria-label={`Increase quantity of ${dish.name}`}
                           onClick={() => void setDishQty(dish, qty + 1)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-[7px] bg-[var(--color-board)] text-[var(--color-board-type)] hover:bg-[#1e4f42] disabled:opacity-50"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-[7px] bg-[var(--color-board)] text-[var(--color-board-type)] hover:bg-[var(--color-board-hover)] disabled:opacity-50"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -404,7 +404,7 @@ export function MenuGalleryClient({
                 <p className="fig text-sm font-semibold text-[var(--color-board-type)]">
                   {cart.item_count} item(s) · ₹{cart.total_rupees}
                 </p>
-                <p className="truncate text-xs text-[#d7dfd9]">
+                <p className="truncate text-xs text-[var(--color-board-muted)]">
                   {cart.restaurant?.name ?? 'Your cart'}
                 </p>
               </div>

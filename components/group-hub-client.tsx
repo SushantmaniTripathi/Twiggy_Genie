@@ -71,7 +71,7 @@ export function GroupHubClient({
     <main className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2">
       <section className="hm-stock p-6 ">
         <div className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-[var(--color-paid)]" aria-hidden="true" />
+          <Users className="h-5 w-5 text-[var(--color-paid-ink)]" aria-hidden="true" />
           <h1 className="text-xl font-semibold text-[var(--color-ink)]">Start a Group Order</h1>
         </div>
         <p className="mt-1 text-sm text-[var(--color-muted)]">
@@ -91,7 +91,7 @@ export function GroupHubClient({
               maxLength={60}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="mt-1 w-full hm-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+              className="mt-1 w-full hm-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)]"
             />
           </div>
           <div>
@@ -102,7 +102,7 @@ export function GroupHubClient({
               id="grp-rest"
               value={restaurantId}
               onChange={(e) => setRestaurantId(e.target.value)}
-              className="mt-1 w-full hm-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-600"
+              className="mt-1 w-full hm-input px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)]"
             >
               {restaurants.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -112,14 +112,14 @@ export function GroupHubClient({
             </select>
           </div>
           {error ? (
-            <p role="alert" className="border border-[var(--color-rule)] bg-[var(--color-danger-bg)] px-3 py-2 text-xs text-red-700">
+            <p role="alert" className="border border-[var(--color-rule)] bg-[var(--color-danger-bg)] px-3 py-2 text-xs text-[var(--color-danger-ink)]">
               {error}
             </p>
           ) : null}
           <button
             type="submit"
             disabled={busy || !restaurantId}
-            className="hm-btn hm-btn--ink inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 text-sm disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+            className="hm-btn hm-btn--ink inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 text-sm disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
           >
             {busy ? 'Creating…' : 'Create Shareable Link'}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -143,7 +143,7 @@ export function GroupHubClient({
                 </div>
                 <Link
                   href={`/group/${encodeURIComponent(g.code)}`}
-                  className="shrink-0 hm-input px-3 py-1.5 text-xs font-medium text-[var(--color-ink)] hover:bg-[var(--color-paper-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+                  className="shrink-0 hm-input px-3 py-1.5 text-xs font-medium text-[var(--color-ink)] hover:bg-[var(--color-paper-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
                 >
                   Open
                 </Link>
